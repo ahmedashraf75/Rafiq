@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Rafiq.API/Rafiq.API.csproj" />
+  <Project Path="Rafiq.Application/Rafiq.Application.csproj" />
+  <Project Path="Rafiq.Domain/Rafiq.Domain.csproj" />
+  <Project Path="Rafiq.Infrastructure/Rafiq.Infrastructure.csproj" />
+</Solution>
