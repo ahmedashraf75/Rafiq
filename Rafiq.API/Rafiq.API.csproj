@@ -21,10 +21,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Rafiq.Application\Rafiq.Application.csproj" />
     <ProjectReference Include="..\Rafiq.Domain\Rafiq.Domain.csproj" />
     <ProjectReference Include="..\Rafiq.Infrastructure\Rafiq.Infrastructure.csproj" />

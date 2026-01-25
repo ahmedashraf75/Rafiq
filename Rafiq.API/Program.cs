@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Rafiq.Infrastructure;
 using Rafiq.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +14,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
 
-
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
 var app = builder.Build();
 
