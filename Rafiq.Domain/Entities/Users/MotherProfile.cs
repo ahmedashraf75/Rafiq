@@ -2,6 +2,7 @@
 using Rafiq.Domain.Entities.Community;
 using Rafiq.Domain.Entities.General;
 using Rafiq.Domain.Entities.Medical;
+using Rafiq.Domain.Entities.Medical.Surveys;
 using Rafiq.Domain.Enums;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,6 @@ namespace Rafiq.Domain.Entities.Users
         public ICollection<Child> Children { get; set; } = new List<Child>();
         public ICollection<Post> Posts { get; set; } = new List<Post>();
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
-        public ICollection<PostpartumSurvey> PostpartumSurveys { get; set; } = new List<PostpartumSurvey>();
+        public ICollection<SurveyResponse> PostpartumSurveys { get; set; } = new List<SurveyResponse>();
     }
 }

@@ -1,8 +1,10 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Rafiq.Application.Common.Interfaces;
+using Rafiq.Application.Services;
 using Rafiq.Infrastructure.ExternalServices;
 using Rafiq.Infrastructure.FileStorage;
+using Rafiq.Infrastructure.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -21,6 +23,11 @@ namespace Rafiq.Infrastructure
                 client.BaseAddress = new Uri("https://mohamedEhab.com");
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
+            
+            // Register Survey services
+            services.AddScoped<ISurveyService, SurveyService>();
+            services.AddScoped<ISurveyRepository, SurveyRepository>();
+            
             return services;
         }
     }

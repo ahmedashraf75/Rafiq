@@ -1,4 +1,5 @@
 ﻿using Rafiq.Domain.Entities.Common;
+using Rafiq.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -29,9 +30,9 @@ namespace Rafiq.Domain.Entities.General
         // ركز ياقلبي لو مش جينرال هيكون مرتبط بالسيرفاي 
 
 
-        // Values from survey could be: "Normal", "Moderate", "High Risk".
+        // Values from survey could be: Low, Moderate, or High.
         // If this is NULL, it means the article is safe for EVERYONE.
-        public string? TargetRiskLevel { get; set; }
+        public RiskLevel? TargetRiskLevel { get; set; }
         public bool IsActive { get; set; } = true;
 
     }

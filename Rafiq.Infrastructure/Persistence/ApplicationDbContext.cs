@@ -2,6 +2,7 @@
 using Rafiq.Domain.Entities.Community;
 using Rafiq.Domain.Entities.General;
 using Rafiq.Domain.Entities.Medical;
+using Rafiq.Domain.Entities.Medical.Surveys;
 using Rafiq.Domain.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -25,7 +26,11 @@ namespace Rafiq.Infrastructure.Persistence
         public DbSet<GrowthRecord> GrowthRecords { get; set; }
         public DbSet<Vaccination> Vaccinations { get; set; }
         public DbSet<CryRecording> CryRecordings { get; set; }
-        public DbSet<PostpartumSurvey> PostpartumSurveys { get; set; }
+        
+        // Survey System
+        public DbSet<SurveyDefinition> SurveyDefinitions { get; set; }
+        public DbSet<SurveyQuestion> SurveyQuestions { get; set; }
+        public DbSet<SurveyResponse> SurveyResponses { get; set; }
 
         // Community
         public DbSet<Post> Posts { get; set; }
@@ -42,6 +47,9 @@ namespace Rafiq.Infrastructure.Persistence
         {
             base.OnModelCreating(builder);
             builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+            
+            // Seed PDS survey data
+            DataSeeding.PdsSeedData.SeedPdsData(builder);
         }
     }
 }

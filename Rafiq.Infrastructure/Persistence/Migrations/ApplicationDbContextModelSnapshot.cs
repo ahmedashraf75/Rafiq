@@ -162,7 +162,8 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Category")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("ContentAr")
                         .IsRequired()
@@ -177,43 +178,58 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("ImageUrl")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsGeneral")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<int>("ReadTimeMinutes")
                         .HasColumnType("int");
 
                     b.Property<string>("SummaryAr")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("SummaryEn")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("TargetRiskLevel")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("TitleAr")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("TitleEn")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Category");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("TargetRiskLevel");
 
                     b.ToTable("Articles");
                 });
@@ -428,18 +444,259 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.ToTable("GrowthRecords");
                 });
 
-            modelBuilder.Entity("Rafiq.Domain.Entities.Medical.PostpartumSurvey", b =>
+            modelBuilder.Entity("Rafiq.Domain.Entities.Medical.Surveys.SurveyDefinition", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("AnswersJson")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TitleAr")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TitleEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TitleEn")
+                        .IsUnique();
+
+                    b.ToTable("SurveyDefinitions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "10-question screening survey for postpartum depression risk assessment",
+                            IsActive = true,
+                            IsDeleted = false,
+                            TitleAr = "فحص اكتئاب ما بعد الولادة",
+                            TitleEn = "Postnatal Depression Scale (EPDS)"
+                        });
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.Medical.Surveys.SurveyQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCritical")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OptionsArJson")
+                        .IsRequired()
+                        .HasMaxLength(1500)
+                        .HasColumnType("nvarchar(1500)");
+
+                    b.Property<string>("OptionsEnJson")
+                        .IsRequired()
+                        .HasMaxLength(1500)
+                        .HasColumnType("nvarchar(1500)");
+
+                    b.Property<int>("QuestionOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("QuestionTextAr")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("QuestionTextEn")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("SurveyDefinitionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SurveyDefinitionId", "QuestionOrder")
+                        .IsUnique();
+
+                    b.ToTable("SurveyQuestions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"زي زمان وأكتر\",\"مش زي زمان أوي\",\"لأ، الموضوع قل كتير\",\"لأ، مفيش ضحك خالص\"]",
+                            OptionsEnJson = "[\"As much as I always could\",\"Not quite so much now\",\"Definitely not so much now\",\"Not at all\"]",
+                            QuestionOrder = 1,
+                            QuestionTextAr = "قادرة تضحكي وتشوفي الجانب اللطيف في الأمور؟",
+                            QuestionTextEn = "Have you been able to laugh and see the funny side of things?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"زي زمان وأكتر\",\"أقل شوية عن زمان\",\"أقل بكتير عن زمان\",\"تقريباً مش بستنى حاجة تفرحني\"]",
+                            OptionsEnJson = "[\"As much as I ever did\",\"Rather less than I used to\",\"Definitely less than I used to\",\"Hardly at all\"]",
+                            QuestionOrder = 2,
+                            QuestionTextAr = "بتبقي متشوقة ومتحمسة للحاجات اللي بتفرحك؟",
+                            QuestionTextEn = "Have you looked forward with enjoyment to things?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"لا، خالص\",\"مش كتير\",\"أيوه، ساعات\",\"أيوه، أغلب الوقت\"]",
+                            OptionsEnJson = "[\"No, not at all\",\"Not very often\",\"Yes, sometimes\",\"Yes, most of the time\"]",
+                            QuestionOrder = 3,
+                            QuestionTextAr = "بتلومي نفسك بزيادة ومن غير لزمة لو حاجة باظت؟",
+                            QuestionTextEn = "Have you blamed yourself unnecessarily when things went wrong?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"لا، خالص\",\"قليل جداً\",\"أيوه، ساعات\",\"أيوه، كتير جداً\"]",
+                            OptionsEnJson = "[\"No, not at all\",\"Hardly ever\",\"Yes, sometimes\",\"Yes, very often\"]",
+                            QuestionOrder = 4,
+                            QuestionTextAr = "قلقانة أو شايلة الهم من غير سبب واضح؟",
+                            QuestionTextEn = "Have you been anxious or worried for no good reason?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"لا، خالص\",\"لا، مش كتير\",\"أيوه، ساعات\",\"أيوه، كتير جداً\"]",
+                            OptionsEnJson = "[\"No, not at all\",\"No, not much\",\"Yes, sometimes\",\"Yes, quite a lot\"]",
+                            QuestionOrder = 5,
+                            QuestionTextAr = "خايفة أو حاسة بـخضة ورعب من غير سبب قوي؟",
+                            QuestionTextEn = "Have you felt scared or panicky for no very good reason?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000006"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"لا، قادرة أعمل كل حاجة زي الأول\",\"لا، أغلب الوقت بعرف أتصرف كويس\",\"أيوه، ساعات مش بقدر ألاحق زي الأول\",\"أيوه، أغلب الوقت مش قادرة أعمل أي حاجة\"]",
+                            OptionsEnJson = "[\"No, I have been coping as well as ever\",\"No, most of the time I have coped quite well\",\"Yes, sometimes I haven't been coping as well as usual\",\"Yes, most of the time I haven't been able to cope at all\"]",
+                            QuestionOrder = 6,
+                            QuestionTextAr = "حاسة إن الدنيا مكركبة فوق دماغك ومش ملاحقة على المسؤوليات؟",
+                            QuestionTextEn = "Have things been getting on top of you?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000007"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"لا، خالص\",\"مش كتير\",\"أيوه، ساعات\",\"أيوه، أغلب الوقت\"]",
+                            OptionsEnJson = "[\"No, not at all\",\"Not very often\",\"Yes, sometimes\",\"Yes, most of the time\"]",
+                            QuestionOrder = 7,
+                            QuestionTextAr = "حزينة لدرجة إنك مش عارفة تنامي كويس؟",
+                            QuestionTextEn = "Have you been so unhappy that you have had difficulty sleeping?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000008"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"لا، خالص\",\"مش كتير\",\"أيوه، كتير\",\"أيوه، أغلب الوقت\"]",
+                            OptionsEnJson = "[\"No, not at all\",\"Not very often\",\"Yes, quite often\",\"Yes, most of the time\"]",
+                            QuestionOrder = 8,
+                            QuestionTextAr = "حاسة إنك مهمومة أو مكسورة؟",
+                            QuestionTextEn = "Have you felt sad or miserable?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000009"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = false,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"لا، خالص\",\"قليل جداً\",\"أيوه، كتير\",\"أيوه، أغلب الوقت\"]",
+                            OptionsEnJson = "[\"No, never\",\"Only occasionally\",\"Yes, quite often\",\"Yes, most of the time\"]",
+                            QuestionOrder = 9,
+                            QuestionTextAr = "حزينة لدرجة إنك بتعيطي؟",
+                            QuestionTextEn = "Have you been so unhappy that you have been crying?",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000010"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsCritical = true,
+                            IsDeleted = false,
+                            OptionsArJson = "[\"لا، أبداً\",\"نادراً جداً\",\"ساعات\",\"أيوه، كتير\"]",
+                            OptionsEnJson = "[\"Never\",\"Hardly ever\",\"Sometimes\",\"Yes, quite often\"]",
+                            QuestionOrder = 10,
+                            QuestionTextAr = "فكرة إنك \"تأذي نفسك او طفلك\" بتيجى على بالك؟",
+                            QuestionTextEn = "The thought of harming myself or my baby has occurred to me:",
+                            SurveyDefinitionId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+                        });
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.Medical.Surveys.SurveyResponse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("HasSuicidalIdeation")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -447,13 +704,18 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MotherProfileId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("RiskLevel")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SelectedAnswersJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid>("SurveyDefinitionId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("TakenDate")
                         .HasColumnType("datetime2");
@@ -468,7 +730,11 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MotherProfileId");
 
-                    b.ToTable("PostpartumSurveys");
+                    b.HasIndex("SurveyDefinitionId");
+
+                    b.HasIndex("TakenDate");
+
+                    b.ToTable("SurveyResponses");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.Medical.Vaccination", b =>
@@ -756,15 +1022,34 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Navigation("Child");
                 });
 
-            modelBuilder.Entity("Rafiq.Domain.Entities.Medical.PostpartumSurvey", b =>
+            modelBuilder.Entity("Rafiq.Domain.Entities.Medical.Surveys.SurveyQuestion", b =>
+                {
+                    b.HasOne("Rafiq.Domain.Entities.Medical.Surveys.SurveyDefinition", "SurveyDefinition")
+                        .WithMany("SurveyQuestions")
+                        .HasForeignKey("SurveyDefinitionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SurveyDefinition");
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.Medical.Surveys.SurveyResponse", b =>
                 {
                     b.HasOne("Rafiq.Domain.Entities.Users.MotherProfile", "MotherProfile")
                         .WithMany("PostpartumSurveys")
                         .HasForeignKey("MotherProfileId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Rafiq.Domain.Entities.Medical.Surveys.SurveyDefinition", "SurveyDefinition")
+                        .WithMany("SurveyResponses")
+                        .HasForeignKey("SurveyDefinitionId")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("MotherProfile");
+
+                    b.Navigation("SurveyDefinition");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.Medical.Vaccination", b =>
@@ -825,6 +1110,13 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Navigation("GrowthRecords");
 
                     b.Navigation("Vaccinations");
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.Medical.Surveys.SurveyDefinition", b =>
+                {
+                    b.Navigation("SurveyQuestions");
+
+                    b.Navigation("SurveyResponses");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.Users.MotherProfile", b =>
