@@ -21,20 +21,24 @@ namespace Rafiq.Infrastructure.ExternalServices
         }
         public async Task<CryAnalysisResult> AnalyzeAudioAsync(string relativeFilePath)
         {
-            var fullPath = Path.Combine(_env.WebRootPath, relativeFilePath);
+            //relativeFilePath is something like "uploads/Ahmed.wav"
+            var fullPath = Path.Combine(_env.ContentRootPath, relativeFilePath);
 
             if (!File.Exists(fullPath))
                 return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 0 };
             try
             {
                 using var form = new MultipartFormDataContent();
-                //You are opening a file and wrapping it
-                //so it can be sent over HTTP (for example: returned from an API).
+                //I pick up the baby's actual audio file from the MomCare server's hard drive.
+                //The fileStream does this physical lifting.
                 using var fileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+                //The streamContent acts as this bag so the file can travel safely.
                 using var streamContent = new StreamContent(fileStream);
-                //Tell the browser / client: "The file I am sending you is a WAV audio file"
+
+
+                //I tell the AI server that my file is a sound recording.
                 streamContent.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
-                form.Add(streamContent, "file","audio.wav");
+                form.Add(streamContent, "file" ,"audio.wav");
 
                 var response = await _httpClient.PostAsync("/analyze", form);
 
@@ -42,24 +46,30 @@ namespace Rafiq.Infrastructure.ExternalServices
                 {
                     return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 0 };
                 }
+
                 var json = await response.Content.ReadAsStringAsync();
-                var apiResponse = JsonSerializer.Deserialize<AiFriendResponse>(json,
-                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                return new CryAnalysisResult
+
+                var apiResponse = JsonSerializer.Deserialize<AiFriendResponse>
+                    (json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+
+                switch(apiResponse?.Label)
                 {
-                    Reason = apiResponse?.Label switch
-                    {
-                        "hungry" => CryReason.Hungry,
-                        "tired" => CryReason.Tired,
-                        "sleep" => CryReason.Sleep,
-                        _ => CryReason.Unknown
-                    },
-                    Confidence = apiResponse?.Score ?? 0
-                };
+                    case "hungry":
+                        return new CryAnalysisResult { Reason = CryReason.Hungry, Confidence = apiResponse.Score };
+                    case "tired":
+                        return new CryAnalysisResult { Reason = CryReason.Tired, Confidence = apiResponse.Score };
+                    case "sleep":
+                        return new CryAnalysisResult { Reason = CryReason.Sleep, Confidence = apiResponse.Score };
+                    default:
+                        return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 0 };
+                }
+
+               
             }
             catch (Exception)
             {
-                return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 0 };
+                return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 100 };
             }
 
         }
