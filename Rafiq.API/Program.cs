@@ -1,9 +1,16 @@
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
+using Rafiq.Application.Common.Interfaces;
+using Rafiq.Application.Services;
+using Rafiq.Application.Validators.Medical;
 using Rafiq.Infrastructure;
 using Rafiq.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssemblyContaining<
+    SubmitPostpartumSurveyDtoValidator>();
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -13,6 +20,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
+builder.Services.AddScoped<IPostpartumSurveyService, PostpartumSurveyService>();
 
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
