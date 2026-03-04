@@ -20,7 +20,7 @@ namespace Rafiq.Infrastructure.FileStorage
         public async Task<string> SaveFileAsync(IFormFile file, string folderName)
         {
             //this method make a signature to the file name 
-            //and now the actual path 
+            //and know the actual path 
             //and the pipe stream to enable you coping the file 
             //and return a relative path so it is dynamic with environment
             var fileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
