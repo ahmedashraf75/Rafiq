@@ -16,7 +16,6 @@ namespace Rafiq.Domain.Entities.Community
 
 
 
-
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
         public Tag Tag { get; set; } = null!;
         public Guid TagId { get; set; }
