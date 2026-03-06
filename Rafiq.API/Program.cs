@@ -17,7 +17,11 @@ builder.Services.AddValidatorsFromAssemblyContaining<
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+//builder.Services.AddOpenApi();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
@@ -26,12 +30,16 @@ builder.Services.AddScoped<IPostpartumSurveyService, PostpartumSurveyService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddScoped<IPostService, PostService>();
+builder.Services.AddScoped<IApplicationDbContext>(provider =>provider.GetRequiredService<ApplicationDbContext>());
+builder.Services.AddScoped<IArticleService, ArticleService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    //app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
