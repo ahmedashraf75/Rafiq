@@ -6,18 +6,17 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-	<ItemGroup>
-		
-		<ProjectReference Include="..\Rafiq.Domain\Rafiq.Domain.csproj" />
-	</ItemGroup>
-
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="16.0.0" />
-    <PackageReference Include="FluentValidation" Version="12.1.1" />
+    <ProjectReference Include="..\Rafiq.Domain\Rafiq.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Mappings\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.0.0" />
+    <PackageReference Include="FluentValidation" Version="12.1.1" />
   </ItemGroup>
 
 </Project>

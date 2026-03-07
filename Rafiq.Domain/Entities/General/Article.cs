@@ -7,7 +7,6 @@ namespace Rafiq.Domain.Entities.General
 {
     public class Article:BaseEntity
     {
-        public int Id { get; set; }
         public string TitleEn { get; set; } = string.Empty; // "5 Signs of Postpartum Depression"
         public string TitleAr { get; set; } = string.Empty; // "٥ علامات لاكتئاب ما بعد الولادة"
 
