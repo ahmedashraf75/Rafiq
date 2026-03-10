@@ -1,4 +1,4 @@
-﻿using Rafiq.Domain.Entities.Common;
+using Rafiq.Domain.Entities.Common;
 using Rafiq.Domain.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -18,7 +18,7 @@ namespace Rafiq.Domain.Entities.Medical
         // i need to stop the deletion of uploaded by from the side of user entity 
         // because if the user is deleted the child entity delete too and all the cry recordings with it
         public Guid UploadedById { get; set; }
-        public User UploadedBy { get; set; } = null!;
+        public ApplicationUser UploadedBy { get; set; } = null!;
 
         public Guid ChildID { get; set; }
         public Child Child { get; set; } = null!;

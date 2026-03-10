@@ -1,4 +1,4 @@
-﻿using Rafiq.Domain.Entities.Common;
+using Rafiq.Domain.Entities.Common;
 using Rafiq.Domain.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ namespace Rafiq.Domain.Entities.General
     public class Feedback:BaseEntity
     {
         public Guid UserId { get; set; }
-        public User User { get; set; } = null!;
+        public ApplicationUser User { get; set; } = null!;
         public string Title { get; set; } = string.Empty; // "App crashes on login"
         public string Message { get; set; } = string.Empty; // The full details
 

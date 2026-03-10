@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Rafiq.Domain.Entities.Community;
 using Rafiq.Domain.Entities.General;
 using Rafiq.Domain.Entities.Medical;
@@ -9,7 +11,7 @@ using System.Text;
 
 namespace Rafiq.Infrastructure.Persistence
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
@@ -17,7 +19,6 @@ namespace Rafiq.Infrastructure.Persistence
 
 
         // Users
-        public DbSet<User> Users { get; set; }
         public DbSet<MotherProfile> MotherProfiles { get; set; }
         public DbSet<FatherProfile> FatherProfiles { get; set; }
 
