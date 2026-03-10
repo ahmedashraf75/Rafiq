@@ -2,6 +2,8 @@ using Rafiq.Application.Common.Interfaces;
 using Rafiq.Domain.Entities.Users;
 using Rafiq.Infrastructure.Persistence;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace Rafiq.Infrastructure.Repositories
 {
@@ -18,6 +20,11 @@ namespace Rafiq.Infrastructure.Repositories
         {
             await _context.MotherProfiles.AddAsync(motherProfile);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<MotherProfile?> GetByUserIdAsync(Guid userId)
+        {
+            return await _context.MotherProfiles.FirstOrDefaultAsync(m => m.UserId == userId);
         }
     }
 }

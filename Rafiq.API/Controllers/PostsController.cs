@@ -1,55 +1,116 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Community;
+using Rafiq.Domain.Enums;
+using System.Security.Claims;
 
 namespace Rafiq.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class PostsController: ControllerBase
+    // [Authorize] // Uncomment this when you want to lock the endpoints behind login
+    public class PostsController : ControllerBase
     {
         private readonly IPostService _postService;
-        public PostsController(IPostService postService)
+        private readonly IMotherProfileRepository _motherProfileRepo;
+
+        public PostsController(IPostService postService, IMotherProfileRepository motherProfileRepo)
         {
             _postService = postService;
+            _motherProfileRepo = motherProfileRepo;
+        }
+
+        private async Task<Guid> GetMotherIdAsync()
+        {
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (Guid.TryParse(userIdString, out Guid parsedId))
+            {
+                var profile = await _motherProfileRepo.GetByUserIdAsync(parsedId);
+                if (profile != null) return profile.Id;
+            }
+            return Guid.Parse("2ea07a0e-d971-4b03-94c9-fe5d68f04cd9"); // Testing fallback
+        }
+
+        [HttpGet("feed")]
+        public async Task<IActionResult> GetFeed([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] PostType? type = null)
+        {
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1 || pageSize > 50) pageSize = 10;
+            var motherId = await GetMotherIdAsync();
+
+            var posts = await _postService.GetFeedAsync(pageNumber, pageSize, type, motherId);
+            return Ok(new { status = "Success", page = pageNumber, size = pageSize, data = posts });
+        }
+
+        [HttpGet("saved")]
+        public async Task<IActionResult> GetSavedPosts([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        {
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1 || pageSize > 50) pageSize = 10;
+            var motherId = await GetMotherIdAsync();
+
+            var posts = await _postService.GetSavedPostsAsync(motherId, pageNumber, pageSize);
+            return Ok(new { status = "Success", page = pageNumber, size = pageSize, data = posts });
         }
 
         [HttpPost("create")]
         public async Task<IActionResult> CreatePost([FromForm] CreatePostDto dto)
         {
-            // We use a temporary fake ID until you add the login token later
-            Guid motherId = Guid.Parse("2ea07a0e-d971-4b03-94c9-fe5d68f04cd9");
-
+            var motherId = await GetMotherIdAsync();
             var newPost = await _postService.CreatePostAsync(dto, motherId);
-
-            return Ok(new
-            {
-                status = "Success",
-                message = "Post created successfully.",
-                postId = newPost.Id
-            });
+            return Ok(new { status = "Success", message = "Post created.", data = newPost });
         }
 
-
-
-        [HttpGet("feed")]
-        public async Task<IActionResult> GetFeed([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        [HttpPost("create-experience")]
+        public async Task<IActionResult> CreateExperience([FromBody] CreateExperienceDto dto) // Note: FromBody is needed as experiences are textual JS objects in UI
         {
-            // Security checks so the database does not crash
-            if (pageNumber < 1) pageNumber = 1;
-            if (pageSize < 1 || pageSize > 50) pageSize = 10;
-
-            var posts = await _postService.GetFeedAsync(pageNumber, pageSize);
-
-            return Ok(new
-            {
-                status = "Success",
-                page = pageNumber,
-                size = pageSize,
-                data = posts
-            });
+            var motherId = await GetMotherIdAsync();
+            var newExperience = await _postService.CreateExperienceAsync(dto, motherId);
+            return Ok(new { status = "Success", message = "Experience created.", data = newExperience });
         }
 
-    }
+        [HttpPost("{id}/toggle-like")]
+        public async Task<IActionResult> ToggleLike(Guid id)
+        {
+            var motherId = await GetMotherIdAsync();
+            await _postService.ToggleLikeAsync(id, motherId);
+            return Ok(new { status = "Success", message = "Like toggled successfully." });
+        }
 
+        [HttpPost("{id}/toggle-save")]
+        public async Task<IActionResult> ToggleSave(Guid id)
+        {
+            var motherId = await GetMotherIdAsync();
+            await _postService.ToggleSaveAsync(id, motherId);
+            return Ok(new { status = "Success", message = "Bookmark toggled successfully." });
+        }
+
+        [HttpGet("{id}/comments")]
+        public async Task<IActionResult> GetComments(Guid id, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
+        {
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1 || pageSize > 100) pageSize = 20;
+            var motherId = await GetMotherIdAsync();
+
+            var comments = await _postService.GetPostCommentsAsync(id, pageNumber, pageSize, motherId);
+            return Ok(new { status = "Success", data = comments });
+        }
+
+        [HttpPost("{id}/comments")]
+        public async Task<IActionResult> AddComment(Guid id, [FromBody] CreateCommentDto dto)
+        {
+            var motherId = await GetMotherIdAsync();
+            var comment = await _postService.CreateCommentAsync(id, dto, motherId);
+            return Ok(new { status = "Success", message = "Comment added successfully.", data = comment });
+        }
+
+        [HttpPost("comments/{id}/toggle-like")]
+        public async Task<IActionResult> ToggleCommentLike(Guid id)
+        {
+            var motherId = await GetMotherIdAsync();
+            await _postService.ToggleCommentLikeAsync(id, motherId);
+            return Ok(new { status = "Success", message = "Comment like toggled successfully." });
+        }
+    }
 }

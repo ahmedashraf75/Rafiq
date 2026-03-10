@@ -1,4 +1,4 @@
-﻿using Rafiq.Application.Common.Interfaces;
+using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Community;
 using Rafiq.Domain.Entities.Community;
 using System;
@@ -18,33 +18,195 @@ namespace Rafiq.Application.Services.Community
             _fileStorage = fileStorage;
         }
 
-        public async Task<Post> CreatePostAsync(CreatePostDto dto, Guid motherId)
+        public async Task<PostResponseDto> CreatePostAsync(CreatePostDto dto, Guid motherId)
         {
             string? imagePath = null;
-
             if (dto.Image != null)
-            {
                 imagePath = await _fileStorage.SaveFileAsync(dto.Image, "posts");
-            }
 
             var newPost = new Post
             {
-                Title = dto.Title,
-                Content = dto.Content,
+                Type = Domain.Enums.PostType.Normal,
+                Title = dto.Title ?? string.Empty,
+                Content = dto.Content ?? string.Empty,
                 TagId = dto.TagId,
                 MotherProfileId = motherId,
                 ImageUrl = imagePath,
                 LikeCount = 0
             };
-            // We use the repository to save. The service does not know about SQL.
+
             await _postRepository.AddAsync(newPost);
             await _postRepository.SaveChangesAsync();
-            return newPost;
+
+            // Fetch to get MotherProfile fully populated for response mapping
+            var createdPost = await _postRepository.GetByIdAsync(newPost.Id);
+            return MapToPostResponseDto(createdPost!, motherId);
         }
 
-        public async Task<List<Post>> GetFeedAsync(int pageNumber, int pageSize)
+        public async Task<PostResponseDto> CreateExperienceAsync(CreateExperienceDto dto, Guid motherId)
         {
-            return await _postRepository.GetPagedPostsAsync(pageNumber, pageSize);
+            var newPost = new Post
+            {
+                Type = Domain.Enums.PostType.Experience,
+                Title = dto.Challenge,
+                Content = dto.Solution,
+                MotherProfileId = motherId,
+                LikeCount = 0
+            };
+
+            await _postRepository.AddAsync(newPost);
+            await _postRepository.SaveChangesAsync();
+
+            var createdPost = await _postRepository.GetByIdAsync(newPost.Id);
+            return MapToPostResponseDto(createdPost!, motherId);
+        }
+
+        public async Task<List<PostResponseDto>> GetFeedAsync(int pageNumber, int pageSize, Domain.Enums.PostType? type, Guid motherId)
+        {
+            var posts = await _postRepository.GetPagedPostsAsync(pageNumber, pageSize, type);
+            return posts.Select(p => MapToPostResponseDto(p, motherId)).ToList();
+        }
+
+        public async Task<List<PostResponseDto>> GetSavedPostsAsync(Guid motherId, int pageNumber, int pageSize)
+        {
+            var posts = await _postRepository.GetSavedPostsAsync(motherId, pageNumber, pageSize);
+            return posts.Select(p => MapToPostResponseDto(p, motherId)).ToList();
+        }
+
+        public async Task ToggleLikeAsync(Guid postId, Guid motherId)
+        {
+            var like = await _postRepository.GetLikeAsync(postId, motherId);
+            var post = await _postRepository.GetByIdAsync(postId);
+            if (post == null) throw new Exception("Post not found");
+
+            if (like == null)
+            {
+                await _postRepository.AddLikeAsync(new Like { PostId = postId, MotherProfileId = motherId });
+                post.LikeCount++;
+            }
+            else
+            {
+                await _postRepository.RemoveLikeAsync(like);
+                post.LikeCount--;
+            }
+            await _postRepository.SaveChangesAsync();
+        }
+
+        public async Task ToggleSaveAsync(Guid postId, Guid motherId)
+        {
+            var savedPost = await _postRepository.GetSavedPostAsync(postId, motherId);
+            if (savedPost == null)
+            {
+                await _postRepository.AddSavedPostAsync(new SavedPost { PostId = postId, MotherProfileId = motherId });
+            }
+            else
+            {
+                await _postRepository.RemoveSavedPostAsync(savedPost);
+            }
+            await _postRepository.SaveChangesAsync();
+        }
+
+        public async Task<CommentResponseDto> CreateCommentAsync(Guid postId, CreateCommentDto dto, Guid motherId)
+        {
+            var comment = new Comment
+            {
+                PostId = postId,
+                MotherProfileId = motherId,
+                Content = dto.Content,
+                ParentCommentId = dto.ParentCommentId,
+                LikeCount = 0
+            };
+
+            await _postRepository.AddCommentAsync(comment);
+            await _postRepository.SaveChangesAsync();
+
+            var createdComment = await _postRepository.GetCommentByIdAsync(comment.Id);
+            return MapToCommentResponseDto(createdComment!, motherId);
+        }
+
+        public async Task<List<CommentResponseDto>> GetPostCommentsAsync(Guid postId, int pageNumber, int pageSize, Guid motherId)
+        {
+            var comments = await _postRepository.GetPostCommentsAsync(postId, pageNumber, pageSize);
+            var dtoList = new List<CommentResponseDto>();
+
+            foreach(var c in comments)
+            {
+                var dto = MapToCommentResponseDto(c, motherId);
+                // Load First Level Replies (Assuming UI shows "Show 1 more reply")
+                var replies = await _postRepository.GetCommentRepliesAsync(c.Id, 1, 3);
+                dto.Replies = replies.Select(r => MapToCommentResponseDto(r, motherId)).ToList();
+                dtoList.Add(dto);
+            }
+            return dtoList;
+        }
+
+        public async Task ToggleCommentLikeAsync(Guid commentId, Guid motherId)
+        {
+            var like = await _postRepository.GetCommentLikeAsync(commentId, motherId);
+            var comment = await _postRepository.GetCommentByIdAsync(commentId);
+            if (comment == null) throw new Exception("Comment not found");
+
+            if(like == null)
+            {
+                await _postRepository.AddCommentLikeAsync(new CommentLike { CommentId = commentId, MotherProfileId = motherId });
+                comment.LikeCount++;
+            }
+            else
+            {
+                await _postRepository.RemoveCommentLikeAsync(like);
+                comment.LikeCount--;
+            }
+            await _postRepository.SaveChangesAsync();
+        }
+
+        // --- Private Mapping Helpers ---
+        private PostResponseDto MapToPostResponseDto(Post post, Guid requestUserId)
+        {
+            var timeSpan = DateTime.UtcNow - post.CreatedAt;
+            var timeAgo = timeSpan.TotalHours < 24 ? $"{(int)timeSpan.TotalHours}h ago" : $"{(int)timeSpan.TotalDays}d ago";
+            if (timeSpan.TotalHours < 1) timeAgo = $"{(int)timeSpan.TotalMinutes}m ago";
+
+            var authorName = post.MotherProfile != null ? $"{post.MotherProfile.User?.FirstName} {post.MotherProfile.User?.LastName}" : "Unknown";
+
+            return new PostResponseDto
+            {
+                Id = post.Id,
+                Type = post.Type,
+                TitleOrChallenge = post.Type == Domain.Enums.PostType.Experience ? post.Title : null,
+                ContentOrSolution = post.Content,
+                ImageUrl = post.ImageUrl,
+                LikeCount = post.LikeCount,
+                CommentCount = post.Comments?.Count ?? 0,
+                MotherProfileId = post.MotherProfileId,
+                AuthorName = authorName,
+                AuthorImageUrl = null, // Future
+                CreatedAt = post.CreatedAt,
+                TimeAgo = timeAgo,
+                IsLikedByMe = post.Likes?.Any(l => l.MotherProfileId == requestUserId) ?? false,
+                IsSavedByMe = post.SavedByUsers?.Any(s => s.MotherProfileId == requestUserId) ?? false
+            };
+        }
+
+        private CommentResponseDto MapToCommentResponseDto(Comment comment, Guid requestUserId)
+        {
+            var timeSpan = DateTime.UtcNow - comment.CreatedAt;
+            var timeAgo = timeSpan.TotalHours < 24 ? $"{(int)timeSpan.TotalHours}h" : $"{(int)timeSpan.TotalDays}d";
+
+            var authorName = comment.MotherProfile != null ? $"{comment.MotherProfile.User?.FirstName} {comment.MotherProfile.User?.LastName}" : "Unknown";
+
+            return new CommentResponseDto
+            {
+                Id = comment.Id,
+                Content = comment.Content,
+                LikeCount = comment.LikeCount,
+                MotherProfileId = comment.MotherProfileId,
+                AuthorName = authorName,
+                AuthorImageUrl = null,
+                CreatedAt = comment.CreatedAt,
+                TimeAgo = timeAgo,
+                IsLikedByMe = comment.Likes?.Any(l => l.MotherProfileId == requestUserId) ?? false,
+                ParentCommentId = comment.ParentCommentId
+            };
         }
     }
 }

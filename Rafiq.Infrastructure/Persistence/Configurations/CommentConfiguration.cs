@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Rafiq.Domain.Entities.Community;
@@ -22,6 +22,12 @@ namespace Rafiq.Infrastructure.Persistence.Configurations
             builder.HasOne(c => c.MotherProfile) 
                    .WithMany(mp => mp.Comments)
                    .HasForeignKey(c => c.MotherProfileId)
+                   .OnDelete(DeleteBehavior.NoAction);
+
+            // Self-referencing Relationship for Nested Replies (STOP Cascade to prevent loops)
+            builder.HasOne(c => c.ParentComment)
+                   .WithMany(p => p.Replies)
+                   .HasForeignKey(c => c.ParentCommentId)
                    .OnDelete(DeleteBehavior.NoAction);
         }
     }

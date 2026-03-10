@@ -6,5 +6,6 @@ namespace Rafiq.Application.Common.Interfaces
     public interface IMotherProfileRepository
     {
         Task CreateAsync(MotherProfile motherProfile);
+        Task<MotherProfile?> GetByUserIdAsync(Guid userId);
     }
 }

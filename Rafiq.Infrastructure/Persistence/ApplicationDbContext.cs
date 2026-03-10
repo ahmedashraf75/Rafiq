@@ -35,6 +35,8 @@ namespace Rafiq.Infrastructure.Persistence
         public DbSet<Post> Posts { get; set; }
         public DbSet<Comment> Comments { get; set; }
         public DbSet<Like> Likes { get; set; }
+        public DbSet<CommentLike> CommentLikes { get; set; }
+        public DbSet<SavedPost> SavedPosts { get; set; }
         public DbSet<Tag> Tags { get; set; }
 
         // General
