@@ -14,6 +14,8 @@ namespace Rafiq.Infrastructure.Persistence
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
+
+
         // Users
         public DbSet<User> Users { get; set; }
         public DbSet<MotherProfile> MotherProfiles { get; set; }
