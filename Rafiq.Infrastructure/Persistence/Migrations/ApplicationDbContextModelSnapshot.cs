@@ -808,6 +808,35 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.ToTable("MotherProfiles");
                 });
 
+            modelBuilder.Entity("Rafiq.Domain.Entities.Users.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ApplicationUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("RevokedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -1031,6 +1060,17 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Rafiq.Domain.Entities.Users.RefreshToken", b =>
+                {
+                    b.HasOne("Rafiq.Domain.Entities.Users.ApplicationUser", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Rafiq.Domain.Entities.Community.Post", b =>
                 {
                     b.Navigation("Comments");
@@ -1059,6 +1099,8 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Navigation("MotherProfile");
 
                     b.Navigation("Notifications");
+
+                    b.Navigation("RefreshTokens");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.Users.MotherProfile", b =>

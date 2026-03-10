@@ -1,0 +1,299 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Rafiq.Application.Common.Interfaces;
+using Rafiq.Application.DTOs.Auth;
+using Rafiq.Application.Settings;
+using Rafiq.Domain.Entities.Users;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Rafiq.Application.Services.Auth
+{
+    public class AuthService : IAuthService
+    {
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<IdentityRole<Guid>> _roleManager;
+        private readonly JwtSettings _jwtSettings;
+        public AuthService(UserManager<ApplicationUser> userManager,
+                            RoleManager<IdentityRole<Guid>> roleManager,
+                                IConfiguration configuration,
+                               IOptions<JwtSettings> jwtOptions)
+        {
+
+            _userManager = userManager;
+            _roleManager = roleManager;
+            _jwtSettings = jwtOptions.Value;
+        }
+
+        public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
+        {
+            var userExists = await _userManager.FindByEmailAsync(request.Email);
+            if (userExists != null)
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "User already exists"
+                };
+            }
+
+            var user = new ApplicationUser
+            {
+                UserName = request.Email,
+                Email = request.Email,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                DateOfBirth = request.DateOfBirth,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            var result = await _userManager.CreateAsync(user, request.Password);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                return new AuthResponseDto { IsSuccess = false, Message = $"User creation failed: {errors}" };
+            }
+            if (!await _roleManager.RoleExistsAsync(request.Role))
+            {
+                await _roleManager.CreateAsync(new IdentityRole<Guid>(request.Role));
+            }
+            await _userManager.AddToRoleAsync(user, request.Role);
+
+            var token = GenerateJwtToken(user, request.Role);
+            var refreshTokenString = GenerateRefreshToken();
+
+            var refreshToken = new RefreshToken
+            {
+                Token = refreshTokenString,
+                ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
+                ApplicationUserId = user.Id
+            };
+
+            user.RefreshTokens.Add(refreshToken);
+            await _userManager.UpdateAsync(user);
+
+            return new AuthResponseDto
+            {
+                IsSuccess = true,
+                Message = "User registered successfully",
+                Token = token,
+                RefreshToken = refreshTokenString
+            };
+        }
+
+
+
+        public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request)
+        {
+            // Check if the user exists
+            var existingUser = await _userManager.FindByEmailAsync(request.Email);
+            if (existingUser == null)
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "Invalid email or password"
+                };
+            }
+            // Check if the password is correct
+            var isPasswordValid = await _userManager.CheckPasswordAsync(existingUser, request.Password);
+            if (!isPasswordValid)
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "Invalid email or password"
+                };
+            }
+            // Generate JWT token
+            var userRoles = await _userManager.GetRolesAsync(existingUser);
+            var firstAndOnlyRole = userRoles.FirstOrDefault();
+
+            // Generate JWT token and refresh token
+            var token = GenerateJwtToken(existingUser, firstAndOnlyRole);
+            var refreshTokenString = GenerateRefreshToken();
+
+            var refreshToken = new RefreshToken
+            {
+                Token = refreshTokenString,
+                ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
+                ApplicationUserId = existingUser.Id
+            };
+
+            // Save refresh token in the user's active devices list
+            existingUser.RefreshTokens.Add(refreshToken);
+            await _userManager.UpdateAsync(existingUser);
+
+            return new AuthResponseDto
+            {
+                IsSuccess = true,
+                Message = "Login successful",
+                Token = token,
+                RefreshToken = refreshTokenString
+            };
+
+        }
+
+        // This method will validate the refresh token,
+        // generate a new JWT token and a new refresh token,
+        // and update the database with the new refresh token and its expiry time.
+        public async Task<AuthResponseDto> RefreshTokenAsync(TokenRequestDto request)
+        {
+            var principal = GetPrincipalFromExpiredToken(request.AccessToken);
+            if (principal == null)
+            {
+                return new AuthResponseDto { IsSuccess = false, Message = "Invalid access token" };
+            }
+            var Claims = principal.Claims.ToList();
+            var userIdClaim = Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null)
+            {
+                return new AuthResponseDto { IsSuccess = false, Message = "Invalid access token" };
+            }
+            var userId = Guid.Parse(userIdClaim.Value);
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null) {
+                return new AuthResponseDto { IsSuccess = false, Message = "User not found" };
+            }
+
+            // Find the specific refresh token in the user's list
+            var existingToken = user.RefreshTokens.FirstOrDefault(t => t.Token == request.RefreshToken);
+
+            if(existingToken == null)
+            {
+                return new AuthResponseDto { IsSuccess = false, Message = "Invalid refresh token" };
+            }
+            if(existingToken.IsExpired)
+            {
+                return new AuthResponseDto { IsSuccess = false, Message = "Refresh token has expired please log-in again" };
+            }
+            if(!existingToken.IsActive)
+            {
+                return new AuthResponseDto { IsSuccess = false, Message = "Refresh token was revoked" };
+            }
+
+            // Revoke the old token
+            existingToken.RevokedOn = DateTime.UtcNow;
+
+            var userRoles = await _userManager.GetRolesAsync(user);
+            var firstAndOnlyRole = userRoles.FirstOrDefault();
+
+            var newJwtToken = GenerateJwtToken(user, firstAndOnlyRole);
+            var newRefreshTokenString = GenerateRefreshToken();
+
+            var newRefreshToken = new RefreshToken
+            {
+                Token = newRefreshTokenString,
+                ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
+                ApplicationUserId = user.Id
+            };
+
+            user.RefreshTokens.Add(newRefreshToken);
+            await _userManager.UpdateAsync(user);
+
+            return new AuthResponseDto
+            {
+                IsSuccess = true,
+                Message = "Token refreshed successfully",
+                Token = newJwtToken,
+                RefreshToken = newRefreshTokenString
+            };
+
+        }
+
+
+
+
+
+        private string GenerateJwtToken(ApplicationUser user, string? role)
+        {
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Email, user.Email ?? ""),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            };
+            
+            if (!string.IsNullOrEmpty(role))
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
+
+            var token = new JwtSecurityToken(
+                issuer: _jwtSettings.Issuer,
+                audience: _jwtSettings.Audience,
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(_jwtSettings.DurationInMinutes),
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+
+        private string GenerateRefreshToken()
+        {
+            var randomNumber = new byte[64];
+            using var rng = RandomNumberGenerator.Create();
+            rng.GetBytes(randomNumber);
+            return Convert.ToBase64String(randomNumber);
+        }
+
+
+
+        private ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var tokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateAudience = true,
+                ValidateIssuer = true,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key)),
+                ValidateLifetime = false, // we want to get claims from expired token
+                ValidIssuer = _jwtSettings.Issuer,
+                ValidAudience = _jwtSettings.Audience
+            };
+
+
+            //here i am trying to validate the token using the token handler and the validation parameters.
+            //If the token is valid, it will return the claims principal.
+            //If the token is invalid, it will throw an exception which I catch and return null.
+            //I also check if the token is a JWT token and if the signing algorithm is HMAC SHA256, if not I return null.
+            //because token can pass validation but still be invalid if it is not a JWT token or if it is signed with a different algorithm than expected.
+            try
+            {
+                //the principal here is the claims principal that contains the claims from the token if the token is valid.
+                //the principal here is used to generate a new token with the same claims but a new expiry time.
+                var principal = tokenHandler.ValidateToken(token, tokenValidationParameters, out SecurityToken validatedToken);
+                var jwtToken = validatedToken as JwtSecurityToken;
+                var expectedAlgorithm = SecurityAlgorithms.HmacSha256;
+                if (jwtToken == null || !jwtToken.Header.Alg.Equals(expectedAlgorithm, StringComparison.InvariantCultureIgnoreCase)) return null;
+
+
+                return principal;
+
+            }
+            catch (Exception ex) when (ex is SecurityTokenException or ArgumentException)
+            {
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+
+    }
+}

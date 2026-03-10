@@ -18,8 +18,8 @@ namespace Rafiq.Domain.Entities.Users
         public DateTime? LastLoginAt { get; set; }
         public bool IsActive { get; set; }
 
-        public string? RefreshToken { get; set; }
-        public DateTime? RefreshTokenExpiryTime { get; set; }
+        // List of multiple active refresh tokens
+        public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 
         public FatherProfile? FatherProfile { get; set; }
         public MotherProfile? MotherProfile { get; set; }

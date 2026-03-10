@@ -1,15 +1,19 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Rafiq.Domain.Entities.Users;
+using Microsoft.IdentityModel.Tokens;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.Services;
 using Rafiq.Application.Services.Community;
+using Rafiq.Application.Settings;
 using Rafiq.Application.Validators.Medical;
+using Rafiq.Domain.Entities.Users;
 using Rafiq.Infrastructure;
 using Rafiq.Infrastructure.Persistence;
 using Rafiq.Infrastructure.Repositories;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddFluentValidationAutoValidation();
@@ -25,6 +29,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
 
+
+
+
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+
+    
+
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
@@ -33,7 +44,37 @@ builder.Services.AddScoped<IPostpartumSurveyService, PostpartumSurveyService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddScoped<IPostService, PostService>();
+// JWT Authentication Configuration
+/************************************************************************************************/
+//this block of code is responsible for configuring JWT authentication in the application.
+//It retrieves JWT settings from the configuration, sets up token validation parameters,
+//and adds JWT bearer authentication to the service collection.
+// in simple terms, it ensures that the application can authenticate users using JWT tokens by
+// validating the token's issuer, audience, lifetime, and signing key based on the provided settings.
+var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>();
+var key = Encoding.ASCII.GetBytes(jwtSettings.Key);
 
+var validationParameter = new TokenValidationParameters
+{
+    ValidateIssuer = true,
+    ValidateAudience = true,
+    ValidateLifetime = true,
+    ValidateIssuerSigningKey = true,
+
+    ValidIssuer = jwtSettings.Issuer,
+    ValidAudience = jwtSettings.Audience,
+    IssuerSigningKey = new SymmetricSecurityKey(key)
+};
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+}).AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = validationParameter;
+});
+
+/************************************************************************************************/
 
 var app = builder.Build();
 

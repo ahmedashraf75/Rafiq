@@ -21,6 +21,7 @@ namespace Rafiq.Infrastructure.Persistence
         // Users
         public DbSet<MotherProfile> MotherProfiles { get; set; }
         public DbSet<FatherProfile> FatherProfiles { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
 
         // Medical
