@@ -19,15 +19,22 @@ namespace Rafiq.Application.Services.Auth
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole<Guid>> _roleManager;
         private readonly JwtSettings _jwtSettings;
+        private readonly IMotherProfileRepository _motherProfileRepository;
+        private readonly IRefreshTokenRepository _refreshTokenRepository;
+
         public AuthService(UserManager<ApplicationUser> userManager,
                             RoleManager<IdentityRole<Guid>> roleManager,
                                 IConfiguration configuration,
-                               IOptions<JwtSettings> jwtOptions)
+                               IOptions<JwtSettings> jwtOptions,
+                               IMotherProfileRepository motherProfileRepository,
+                               IRefreshTokenRepository refreshTokenRepository)
         {
 
             _userManager = userManager;
             _roleManager = roleManager;
             _jwtSettings = jwtOptions.Value;
+            _motherProfileRepository = motherProfileRepository;
+            _refreshTokenRepository = refreshTokenRepository;
         }
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
@@ -42,12 +49,16 @@ namespace Rafiq.Application.Services.Auth
                 };
             }
 
+            var nameParts = request.FullName.Split(' ', 2);
+            var firstName = nameParts.Length > 0 ? nameParts[0] : string.Empty;
+            var lastName = nameParts.Length > 1 ? nameParts[1] : string.Empty;
+
             var user = new ApplicationUser
             {
                 UserName = request.Email,
                 Email = request.Email,
-                FirstName = request.FirstName,
-                LastName = request.LastName,
+                FirstName = firstName,
+                LastName = lastName,
                 DateOfBirth = request.DateOfBirth,
                 IsActive = true,
                 CreatedAt = DateTime.UtcNow
@@ -58,11 +69,31 @@ namespace Rafiq.Application.Services.Auth
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 return new AuthResponseDto { IsSuccess = false, Message = $"User creation failed: {errors}" };
             }
+
+            // 1. Assign Role First
             if (!await _roleManager.RoleExistsAsync(request.Role))
             {
                 await _roleManager.CreateAsync(new IdentityRole<Guid>(request.Role));
             }
             await _userManager.AddToRoleAsync(user, request.Role);
+
+            // 2. Create MotherProfile if role matches
+            if (request.Role == "Mother Profile" && request.CurrentPregnancyWeek.HasValue)
+            {
+                // To convert current pregnancy week to a due date (assuming 40 weeks total):
+                // Weeks remaining = 40 - current week.
+                int weeksRemaining = 40 - request.CurrentPregnancyWeek.Value;
+                DateTime dueDate = DateTime.UtcNow.AddDays(weeksRemaining * 7);
+
+                var profile = new MotherProfile
+                {
+                    UserId = user.Id,
+                    IsPregnant = true,
+                    PregnancyDueDate = dueDate
+                };
+                
+                await _motherProfileRepository.CreateAsync(profile);
+            }
 
             var token = GenerateJwtToken(user, request.Role);
             var refreshTokenString = GenerateRefreshToken();
@@ -74,8 +105,7 @@ namespace Rafiq.Application.Services.Auth
                 ApplicationUserId = user.Id
             };
 
-            user.RefreshTokens.Add(refreshToken);
-            await _userManager.UpdateAsync(user);
+            await _refreshTokenRepository.AddAsync(refreshToken);
 
             return new AuthResponseDto
             {
@@ -125,9 +155,8 @@ namespace Rafiq.Application.Services.Auth
                 ApplicationUserId = existingUser.Id
             };
 
-            // Save refresh token in the user's active devices list
-            existingUser.RefreshTokens.Add(refreshToken);
-            await _userManager.UpdateAsync(existingUser);
+            // Save refresh token using the repository
+            await _refreshTokenRepository.AddAsync(refreshToken);
 
             return new AuthResponseDto
             {
@@ -161,10 +190,10 @@ namespace Rafiq.Application.Services.Auth
                 return new AuthResponseDto { IsSuccess = false, Message = "User not found" };
             }
 
-            // Find the specific refresh token in the user's list
-            var existingToken = user.RefreshTokens.FirstOrDefault(t => t.Token == request.RefreshToken);
+            // Find the specific refresh token in the database
+            var existingToken = await _refreshTokenRepository.GetByTokenAsync(request.RefreshToken);
 
-            if(existingToken == null)
+            if(existingToken == null || existingToken.ApplicationUserId != user.Id)
             {
                 return new AuthResponseDto { IsSuccess = false, Message = "Invalid refresh token" };
             }
@@ -179,6 +208,7 @@ namespace Rafiq.Application.Services.Auth
 
             // Revoke the old token
             existingToken.RevokedOn = DateTime.UtcNow;
+            await _refreshTokenRepository.UpdateAsync(existingToken);
 
             var userRoles = await _userManager.GetRolesAsync(user);
             var firstAndOnlyRole = userRoles.FirstOrDefault();
@@ -193,8 +223,7 @@ namespace Rafiq.Application.Services.Auth
                 ApplicationUserId = user.Id
             };
 
-            user.RefreshTokens.Add(newRefreshToken);
-            await _userManager.UpdateAsync(user);
+            await _refreshTokenRepository.AddAsync(newRefreshToken);
 
             return new AuthResponseDto
             {
