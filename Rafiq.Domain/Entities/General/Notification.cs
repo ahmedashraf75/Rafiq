@@ -1,4 +1,4 @@
-﻿using Rafiq.Domain.Entities.Common;
+using Rafiq.Domain.Entities.Common;
 using Rafiq.Domain.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -18,7 +18,7 @@ namespace Rafiq.Domain.Entities.General
 
 
         public Guid UserId { get; set; }
-        public User User { get; set; } = null!;
+        public ApplicationUser User { get; set; } = null!;
 
 
 

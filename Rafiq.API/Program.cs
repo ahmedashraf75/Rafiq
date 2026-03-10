@@ -1,6 +1,8 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Rafiq.Domain.Entities.Users;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.Services;
 using Rafiq.Application.Services.Community;
@@ -22,10 +24,17 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
+
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
 builder.Services.AddScoped<IPostpartumSurveyService, PostpartumSurveyService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddScoped<IPostService, PostService>();
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -1,4 +1,4 @@
-﻿using Rafiq.Domain.Entities.Common;
+using Rafiq.Domain.Entities.Common;
 using Rafiq.Domain.Entities.Community;
 using Rafiq.Domain.Entities.General;
 using Rafiq.Domain.Entities.Medical;
@@ -13,7 +13,7 @@ namespace Rafiq.Domain.Entities.Users
     {
 
         public Guid UserId { get; set; }
-        public User User { get; set; } = null!;
+        public ApplicationUser User { get; set; } = null!;
 
 
         //we will add the bookmark feature later 
