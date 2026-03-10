@@ -7,8 +7,8 @@ namespace Rafiq.Application.Common.Interfaces
 {
     public interface IAuthService
     {
-        Task<AuthResultDto> RegisterAsync(RegisterDto request);
-        Task<AuthResultDto> LoginAsync(LoginDto request);
-        Task<AuthResultDto> RefreshTokenAsync(RefreshTokenRequestDto request);
+        Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request);
+        Task<AuthResponseDto> LoginAsync(LoginRequestDto request);
+        Task<AuthResponseDto> RefreshTokenAsync(TokenRequestDto request);
     }
 }

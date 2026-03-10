@@ -7,7 +7,6 @@ namespace Rafiq.Domain.Entities.Users
 {
     public class ApplicationUser : IdentityUser<Guid>
     {
-        // Properties from BaseEntity since we can't inherit both
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public bool IsDeleted { get; set; } = false;
@@ -18,6 +17,9 @@ namespace Rafiq.Domain.Entities.Users
 
         public DateTime? LastLoginAt { get; set; }
         public bool IsActive { get; set; }
+
+        public string? RefreshToken { get; set; }
+        public DateTime? RefreshTokenExpiryTime { get; set; }
 
         public FatherProfile? FatherProfile { get; set; }
         public MotherProfile? MotherProfile { get; set; }
