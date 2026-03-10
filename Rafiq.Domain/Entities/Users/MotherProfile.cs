@@ -26,6 +26,8 @@ namespace Rafiq.Domain.Entities.Users
         public ICollection<Child> Children { get; set; } = new List<Child>();
         public ICollection<Post> Posts { get; set; } = new List<Post>();
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+        public ICollection<SavedPost> SavedPosts { get; set; } = new List<SavedPost>();
+        public ICollection<CommentLike> CommentLikes { get; set; } = new List<CommentLike>();
         public ICollection<PostpartumSurvey> PostpartumSurveys { get; set; } = new List<PostpartumSurvey>();
     }
 }

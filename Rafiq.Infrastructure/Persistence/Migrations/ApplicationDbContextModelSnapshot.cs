@@ -175,6 +175,9 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MotherProfileId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("ParentCommentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("PostId")
                         .HasColumnType("uniqueidentifier");
 
@@ -185,9 +188,41 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MotherProfileId");
 
+                    b.HasIndex("ParentCommentId");
+
                     b.HasIndex("PostId");
 
                     b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.Community.CommentLike", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CommentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("MotherProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommentId");
+
+                    b.HasIndex("MotherProfileId");
+
+                    b.ToTable("CommentLikes");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.Community.Like", b =>
@@ -242,12 +277,15 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MotherProfileId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("TagId")
+                    b.Property<Guid?>("TagId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -259,6 +297,36 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.HasIndex("TagId");
 
                     b.ToTable("Posts");
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.Community.SavedPost", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("MotherProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MotherProfileId");
+
+                    b.HasIndex("PostId");
+
+                    b.ToTable("SavedPosts");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.Community.Tag", b =>
@@ -896,6 +964,11 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("Rafiq.Domain.Entities.Community.Comment", "ParentComment")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentCommentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Rafiq.Domain.Entities.Community.Post", "Post")
                         .WithMany("Comments")
                         .HasForeignKey("PostId")
@@ -904,7 +977,28 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
 
                     b.Navigation("MotherProfile");
 
+                    b.Navigation("ParentComment");
+
                     b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.Community.CommentLike", b =>
+                {
+                    b.HasOne("Rafiq.Domain.Entities.Community.Comment", "Comment")
+                        .WithMany("Likes")
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Rafiq.Domain.Entities.Users.MotherProfile", "MotherProfile")
+                        .WithMany("CommentLikes")
+                        .HasForeignKey("MotherProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Comment");
+
+                    b.Navigation("MotherProfile");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.Community.Like", b =>
@@ -916,7 +1010,7 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("Rafiq.Domain.Entities.Community.Post", "Post")
-                        .WithMany()
+                        .WithMany("Likes")
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -936,13 +1030,30 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
 
                     b.HasOne("Rafiq.Domain.Entities.Community.Tag", "Tag")
                         .WithMany("Posts")
-                        .HasForeignKey("TagId")
+                        .HasForeignKey("TagId");
+
+                    b.Navigation("MotherProfile");
+
+                    b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.Community.SavedPost", b =>
+                {
+                    b.HasOne("Rafiq.Domain.Entities.Users.MotherProfile", "MotherProfile")
+                        .WithMany("SavedPosts")
+                        .HasForeignKey("MotherProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Rafiq.Domain.Entities.Community.Post", "Post")
+                        .WithMany("SavedByUsers")
+                        .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("MotherProfile");
 
-                    b.Navigation("Tag");
+                    b.Navigation("Post");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.General.Feedback", b =>
@@ -1071,9 +1182,20 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Rafiq.Domain.Entities.Community.Comment", b =>
+                {
+                    b.Navigation("Likes");
+
+                    b.Navigation("Replies");
+                });
+
             modelBuilder.Entity("Rafiq.Domain.Entities.Community.Post", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("Likes");
+
+                    b.Navigation("SavedByUsers");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.Community.Tag", b =>
@@ -1107,11 +1229,15 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("Children");
 
+                    b.Navigation("CommentLikes");
+
                     b.Navigation("Comments");
 
                     b.Navigation("PostpartumSurveys");
 
                     b.Navigation("Posts");
+
+                    b.Navigation("SavedPosts");
                 });
 #pragma warning restore 612, 618
         }
