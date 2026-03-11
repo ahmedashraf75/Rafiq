@@ -1,4 +1,4 @@
-﻿using Rafiq.Domain.Entities.Common;
+using Rafiq.Domain.Entities.Common;
 using Rafiq.Domain.Entities.Users;
 using Rafiq.Domain.Enums;
 using System;
@@ -11,9 +11,12 @@ namespace Rafiq.Domain.Entities.Medical
     {
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
+        public string? Nickname { get; set; }
 
         public ChildGender Gender { get; set; }
         public DateTime DateOfBirth { get; set; }
+        public double? Height { get; set; }
+        public double? Weight { get; set; }
         public string? BloodType { get; set; }
 
 

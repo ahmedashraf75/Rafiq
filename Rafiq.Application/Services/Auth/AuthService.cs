@@ -21,13 +21,15 @@ namespace Rafiq.Application.Services.Auth
         private readonly JwtSettings _jwtSettings;
         private readonly IMotherProfileRepository _motherProfileRepository;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
+        private readonly IFatherProfileRepository _fatherProfileRepository;
 
         public AuthService(UserManager<ApplicationUser> userManager,
                             RoleManager<IdentityRole<Guid>> roleManager,
                                 IConfiguration configuration,
                                IOptions<JwtSettings> jwtOptions,
                                IMotherProfileRepository motherProfileRepository,
-                               IRefreshTokenRepository refreshTokenRepository)
+                               IRefreshTokenRepository refreshTokenRepository,
+                               IFatherProfileRepository fatherProfileRepository)
         {
 
             _userManager = userManager;
@@ -35,6 +37,7 @@ namespace Rafiq.Application.Services.Auth
             _jwtSettings = jwtOptions.Value;
             _motherProfileRepository = motherProfileRepository;
             _refreshTokenRepository = refreshTokenRepository;
+            _fatherProfileRepository = fatherProfileRepository;
         }
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
@@ -77,7 +80,7 @@ namespace Rafiq.Application.Services.Auth
             }
             await _userManager.AddToRoleAsync(user, request.Role);
 
-            // 2. Create MotherProfile if role matches
+            // 2. Create MotherProfile or FatherProfile if role matches
             if (request.Role == "Mother Profile" && request.CurrentPregnancyWeek.HasValue)
             {
                 // To convert current pregnancy week to a due date (assuming 40 weeks total):
@@ -93,6 +96,15 @@ namespace Rafiq.Application.Services.Auth
                 };
                 
                 await _motherProfileRepository.CreateAsync(profile);
+            }
+            else if (request.Role == "Father Profile")
+            {
+                var profile = new FatherProfile
+                {
+                    UserId = user.Id
+                };
+                
+                await _fatherProfileRepository.CreateAsync(profile);
             }
 
             var token = GenerateJwtToken(user, request.Role);

@@ -1,0 +1,12 @@
+using Rafiq.Application.DTOs.Users;
+using System;
+using System.Threading.Tasks;
+
+namespace Rafiq.Application.Common.Interfaces
+{
+    public interface IMotherProfileService
+    {
+        Task<bool> LinkFatherByEmailAsync(Guid motherId, string fatherEmail);
+        Task<BabyProfileResponseDto> CreateBabyProfileAsync(Guid motherId, CreateBabyProfileDto dto);
+    }
+}

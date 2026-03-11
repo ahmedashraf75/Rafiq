@@ -13,7 +13,7 @@ namespace Rafiq.Domain.Entities.Users
         public string PartnerEmail { get; set; } = string.Empty;
         public bool IsConnectionApproved { get; set; }
 
-        public Guid LinkedMotherProfileId { get; set; }
+        public Guid? LinkedMotherProfileId { get; set; }
         public MotherProfile? LinkedMotherProfile { get; set; } 
     }
 }

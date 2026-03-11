@@ -595,6 +595,9 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Property<int>("Gender")
                         .HasColumnType("int");
 
+                    b.Property<double?>("Height")
+                        .HasColumnType("float");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -605,8 +608,14 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MotherProfileId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Nickname")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<double?>("Weight")
+                        .HasColumnType("float");
 
                     b.HasKey("Id");
 
@@ -941,7 +950,7 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<Guid>("LinkedMotherProfileId")
+                    b.Property<Guid?>("LinkedMotherProfileId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PartnerEmail")
@@ -1291,8 +1300,7 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.HasOne("Rafiq.Domain.Entities.Users.MotherProfile", "LinkedMotherProfile")
                         .WithMany()
                         .HasForeignKey("LinkedMotherProfileId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("Rafiq.Domain.Entities.Users.ApplicationUser", "User")
                         .WithOne("FatherProfile")
