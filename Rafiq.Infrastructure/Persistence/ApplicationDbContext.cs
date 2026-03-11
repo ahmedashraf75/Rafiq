@@ -30,6 +30,7 @@ namespace Rafiq.Infrastructure.Persistence
         public DbSet<Vaccination> Vaccinations { get; set; }
         public DbSet<CryRecording> CryRecordings { get; set; }
         public DbSet<PostpartumSurvey> PostpartumSurveys { get; set; }
+        public DbSet<Exercise> Exercises { get; set; }
 
         // Community
         public DbSet<Post> Posts { get; set; }
