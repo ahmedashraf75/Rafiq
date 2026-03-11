@@ -9,7 +9,7 @@ namespace Rafiq.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    // [Authorize] // Uncomment this when you want to lock the endpoints behind login
+    [Authorize] // Uncomment this when you want to lock the endpoints behind login
     public class PostsController : ControllerBase
     {
         private readonly IPostService _postService;
@@ -29,8 +29,11 @@ namespace Rafiq.API.Controllers
                 var profile = await _motherProfileRepo.GetByUserIdAsync(parsedId);
                 if (profile != null) return profile.Id;
             }
-            return Guid.Parse("2ea07a0e-d971-4b03-94c9-fe5d68f04cd9"); // Testing fallback
+            return Guid.Parse("da81d8cf-24ab-4c03-a46c-f924340ff457"); // Testing fallback
         }
+
+
+
 
         [HttpGet("feed")]
         public async Task<IActionResult> GetFeed([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] PostType? type = null)
@@ -40,8 +43,12 @@ namespace Rafiq.API.Controllers
             var motherId = await GetMotherIdAsync();
 
             var posts = await _postService.GetFeedAsync(pageNumber, pageSize, type, motherId);
+
             return Ok(new { status = "Success", page = pageNumber, size = pageSize, data = posts });
         }
+
+
+
 
         [HttpGet("saved")]
         public async Task<IActionResult> GetSavedPosts([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
@@ -53,6 +60,17 @@ namespace Rafiq.API.Controllers
             var posts = await _postService.GetSavedPostsAsync(motherId, pageNumber, pageSize);
             return Ok(new { status = "Success", page = pageNumber, size = pageSize, data = posts });
         }
+
+        [HttpPost("{id}/toggle-save")]
+        public async Task<IActionResult> ToggleSave(Guid id)
+        {
+            var motherId = await GetMotherIdAsync();
+            await _postService.ToggleSaveAsync(id, motherId);
+            return Ok(new { status = "Success", message = "Bookmark toggled successfully." });
+        }
+
+
+
 
         [HttpPost("create")]
         public async Task<IActionResult> CreatePost([FromForm] CreatePostDto dto)
@@ -70,6 +88,10 @@ namespace Rafiq.API.Controllers
             return Ok(new { status = "Success", message = "Experience created.", data = newExperience });
         }
 
+
+
+
+
         [HttpPost("{id}/toggle-like")]
         public async Task<IActionResult> ToggleLike(Guid id)
         {
@@ -78,13 +100,20 @@ namespace Rafiq.API.Controllers
             return Ok(new { status = "Success", message = "Like toggled successfully." });
         }
 
-        [HttpPost("{id}/toggle-save")]
-        public async Task<IActionResult> ToggleSave(Guid id)
+        [HttpPost("comments/{id}/toggle-like")]
+        public async Task<IActionResult> ToggleCommentLike(Guid id)
         {
             var motherId = await GetMotherIdAsync();
-            await _postService.ToggleSaveAsync(id, motherId);
-            return Ok(new { status = "Success", message = "Bookmark toggled successfully." });
+            await _postService.ToggleCommentLikeAsync(id, motherId);
+            return Ok(new { status = "Success", message = "Comment like toggled successfully." });
         }
+
+
+
+
+
+
+
 
         [HttpGet("{id}/comments")]
         public async Task<IActionResult> GetComments(Guid id, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
@@ -105,12 +134,5 @@ namespace Rafiq.API.Controllers
             return Ok(new { status = "Success", message = "Comment added successfully.", data = comment });
         }
 
-        [HttpPost("comments/{id}/toggle-like")]
-        public async Task<IActionResult> ToggleCommentLike(Guid id)
-        {
-            var motherId = await GetMotherIdAsync();
-            await _postService.ToggleCommentLikeAsync(id, motherId);
-            return Ok(new { status = "Success", message = "Comment like toggled successfully." });
-        }
     }
 }

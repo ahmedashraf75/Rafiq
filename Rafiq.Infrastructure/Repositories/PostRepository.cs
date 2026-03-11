@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Domain.Entities.Community;
+using Rafiq.Domain.Enums;
 using Rafiq.Infrastructure.Persistence;
 using System;
 using System.Collections.Generic;
@@ -27,7 +28,7 @@ namespace Rafiq.Infrastructure.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task<List<Post>> GetPagedPostsAsync(int pageNumber, int pageSize, Domain.Enums.PostType? type = null)
+        public async Task<List<Post>> GetPagedPostsAsync(int pageNumber, int pageSize, PostType? type = null)
         {
             var skip = (pageNumber - 1) * pageSize;
 
@@ -49,6 +50,7 @@ namespace Rafiq.Infrastructure.Repositories
                 .Take(pageSize)
                 .ToListAsync();
         }
+
 
         public async Task<Post?> GetByIdAsync(Guid id)
         {
@@ -117,14 +119,19 @@ namespace Rafiq.Infrastructure.Repositories
         public async Task<List<Post>> GetSavedPostsAsync(Guid motherProfileId, int pageNumber, int pageSize)
         {
             var skip = (pageNumber - 1) * pageSize;
-            return await _context.SavedPosts
-                .Where(s => s.MotherProfileId == motherProfileId)
+            return await _context.SavedPosts.Where(s => s.MotherProfileId == motherProfileId)
                 .Include(s => s.Post)
                     .ThenInclude(p => p.MotherProfile)
+
+
                 .Include(s => s.Post)
                     .ThenInclude(p => p.Comments)
+
+
                 .Include(s => s.Post)
                     .ThenInclude(p => p.Likes)
+
+
                 .OrderByDescending(s => s.CreatedAt)
                 .Skip(skip)
                 .Take(pageSize)

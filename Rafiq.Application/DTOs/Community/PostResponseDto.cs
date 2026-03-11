@@ -8,8 +8,8 @@ namespace Rafiq.Application.DTOs.Community
         public Guid Id { get; set; }
         public PostType Type { get; set; }
 
-        // UI for normal post: User details + Caption + Image
-        // UI for experience: User details + Challenge + Solution
+        // UI for normal post: User details + Caption   + Image
+        // UI for experience:  User details + Challenge + Solution
         public string? TitleOrChallenge { get; set; }
         public string? ContentOrSolution { get; set; }
         public string? ImageUrl { get; set; }

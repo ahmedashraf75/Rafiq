@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Rafiq.Application.DTOs.Community;
 using System;
 using System.Collections.Generic;
@@ -11,15 +11,12 @@ namespace Rafiq.Application.Validators.Community
         public CreatePostDtoValidator()
         {
             RuleFor(x => x.Title)
-                .NotEmpty().WithMessage("Title is required.")
-                .MaximumLength(100).WithMessage("Title cannot be longer than 100 characters.");
+                .MaximumLength(100).WithMessage("Title cannot be longer than 100 characters.")
+                .When(x => !string.IsNullOrEmpty(x.Title));
 
             RuleFor(x => x.Content)
-                .NotEmpty().WithMessage("Content is required.")
-                .MaximumLength(2000).WithMessage("Content is too long.");
-
-            RuleFor(x => x.TagId)
-                .NotEmpty().WithMessage("You must select a tag.");
+                .MaximumLength(2000).WithMessage("Content is too long.")
+                .When(x => !string.IsNullOrEmpty(x.Content));
         }
     }
 }
