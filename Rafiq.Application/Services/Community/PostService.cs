@@ -18,6 +18,7 @@ namespace Rafiq.Application.Services.Community
             _fileStorage = fileStorage;
         }
 
+        // Done
         public async Task<PostResponseDto> CreatePostAsync(CreatePostDto dto, Guid motherId)
         {
             string? imagePath = null;
@@ -43,6 +44,7 @@ namespace Rafiq.Application.Services.Community
             return MapToPostResponseDto(createdPost!, motherId);
         }
 
+        // Done
         public async Task<PostResponseDto> CreateExperienceAsync(CreateExperienceDto dto, Guid motherId)
         {
             var newPost = new Post
@@ -58,8 +60,14 @@ namespace Rafiq.Application.Services.Community
             await _postRepository.SaveChangesAsync();
 
             var createdPost = await _postRepository.GetByIdAsync(newPost.Id);
+
             return MapToPostResponseDto(createdPost!, motherId);
+            //maptopostresponsedto returns to you the post response dto with all the necessary information
+            //including author name, time ago, and whether it's liked/saved by the requesting user.
+            //This way, the frontend can immediately display the newly created experience post in the feed
+            //without needing an additional fetch.
         }
+
 
         public async Task<List<PostResponseDto>> GetFeedAsync(int pageNumber, int pageSize, Domain.Enums.PostType? type, Guid motherId)
         {
@@ -75,8 +83,14 @@ namespace Rafiq.Application.Services.Community
 
         public async Task ToggleLikeAsync(Guid postId, Guid motherId)
         {
+            // GetLikeAsync is used here to check if the user has already liked the post.
+            // It returns null if no like exists, which indicates that we should add a new like.
+            // If it returns a Like object, it means the user has already liked the post, and we should remove that like.
             var like = await _postRepository.GetLikeAsync(postId, motherId);
+            //GetbyIdAsync is used here to fetch the post along with its current like count and other details.
+            //This is necessary because we need to update the like count on the post entity after toggling the like.
             var post = await _postRepository.GetByIdAsync(postId);
+
             if (post == null) throw new Exception("Post not found");
 
             if (like == null)
@@ -126,6 +140,7 @@ namespace Rafiq.Application.Services.Community
 
         public async Task<List<CommentResponseDto>> GetPostCommentsAsync(Guid postId, int pageNumber, int pageSize, Guid motherId)
         {
+
             var comments = await _postRepository.GetPostCommentsAsync(postId, pageNumber, pageSize);
             var dtoList = new List<CommentResponseDto>();
 
