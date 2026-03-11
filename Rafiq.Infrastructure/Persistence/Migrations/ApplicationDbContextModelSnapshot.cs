@@ -417,6 +417,45 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.ToTable("Articles");
                 });
 
+            modelBuilder.Entity("Rafiq.Domain.Entities.General.Document", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("MotherProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MotherProfileId");
+
+                    b.ToTable("Documents");
+                });
+
             modelBuilder.Entity("Rafiq.Domain.Entities.General.Feedback", b =>
                 {
                     b.Property<Guid>("Id")
@@ -451,6 +490,45 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Feedbacks");
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.General.Memory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("MotherProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MotherProfileId");
+
+                    b.ToTable("Memories");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.General.Notification", b =>
@@ -1056,6 +1134,17 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Navigation("Post");
                 });
 
+            modelBuilder.Entity("Rafiq.Domain.Entities.General.Document", b =>
+                {
+                    b.HasOne("Rafiq.Domain.Entities.Users.MotherProfile", "MotherProfile")
+                        .WithMany("Documents")
+                        .HasForeignKey("MotherProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MotherProfile");
+                });
+
             modelBuilder.Entity("Rafiq.Domain.Entities.General.Feedback", b =>
                 {
                     b.HasOne("Rafiq.Domain.Entities.Users.ApplicationUser", "User")
@@ -1065,6 +1154,17 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Rafiq.Domain.Entities.General.Memory", b =>
+                {
+                    b.HasOne("Rafiq.Domain.Entities.Users.MotherProfile", "MotherProfile")
+                        .WithMany("Memories")
+                        .HasForeignKey("MotherProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MotherProfile");
                 });
 
             modelBuilder.Entity("Rafiq.Domain.Entities.General.Notification", b =>
@@ -1232,6 +1332,10 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Navigation("CommentLikes");
 
                     b.Navigation("Comments");
+
+                    b.Navigation("Documents");
+
+                    b.Navigation("Memories");
 
                     b.Navigation("PostpartumSurveys");
 

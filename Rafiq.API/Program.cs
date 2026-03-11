@@ -8,6 +8,7 @@ using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.Services;
 using Rafiq.Application.Services.Auth;
 using Rafiq.Application.Services.Community;
+using Rafiq.Application.Services.General;
 using Rafiq.Application.Settings;
 using Rafiq.Application.Validators.Medical;
 using Rafiq.Domain.Entities.Users;
@@ -48,6 +49,10 @@ builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IMemoryRepository, MemoryRepository>();
+builder.Services.AddScoped<IMemoryService, MemoryService>();
+builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
+builder.Services.AddScoped<IDocumentService, DocumentService>();
 // JWT Authentication Configuration
 /************************************************************************************************/
 //this block of code is responsible for configuring JWT authentication in the application.
