@@ -8,5 +8,7 @@ namespace Rafiq.Application.Common.Interfaces
     {
         Task<bool> LinkFatherByEmailAsync(Guid motherId, string fatherEmail);
         Task<BabyProfileResponseDto> CreateBabyProfileAsync(Guid motherId, CreateBabyProfileDto dto);
+        Task<bool> EditProfileAsync(Guid motherId, EditMotherProfileDto dto);
+        Task<bool> DeleteAccountAsync(Guid motherId);
     }
 }

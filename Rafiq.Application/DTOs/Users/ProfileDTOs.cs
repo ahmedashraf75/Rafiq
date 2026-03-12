@@ -17,13 +17,13 @@ namespace Rafiq.Application.DTOs.Users
         public string Nickname { get; set; } = string.Empty;
 
         [Required]
-        public DateTime DateOfBirth { get; set; }
+        public DateTime? DateOfBirth { get; set; }
 
         public double? Height { get; set; }
         public double? Weight { get; set; }
         
         [Required]
-        public ChildGender Gender { get; set; }
+        public ChildGender? Gender { get; set; }
     }
 
     public class BabyProfileResponseDto

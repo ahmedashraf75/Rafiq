@@ -46,6 +46,7 @@ namespace Rafiq.Infrastructure.Persistence
         public DbSet<Feedback> Feedbacks { get; set; }
         public DbSet<Memory> Memories { get; set; }
         public DbSet<Document> Documents { get; set; }
+        public DbSet<Food> Foods { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

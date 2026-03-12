@@ -17,6 +17,8 @@ using Rafiq.Domain.Entities.Users;
 using Rafiq.Infrastructure;
 using Rafiq.Infrastructure.Persistence;
 using Rafiq.Infrastructure.Repositories;
+using Rafiq.Application.Services.Foods;
+using Rafiq.Infrastructure.ExternalServices;
 using System.Text;
 
 
@@ -39,13 +41,25 @@ builder.Services.AddSwaggerGen();
 
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+{
+    var useInMemoryDatabase = builder.Configuration.GetValue<bool>("Testing:UseInMemoryDatabase");
+
+    if (useInMemoryDatabase)
+    {
+        options.UseInMemoryDatabase("RafiqTestDb");
+    }
+    else
+    {
+        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    }
+}
 );
 
 
 
 
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
     
 
@@ -68,9 +82,20 @@ builder.Services.AddScoped<IExerciseRepository, ExerciseRepository>();
 builder.Services.AddScoped<IExerciseService, ExerciseService>();
 builder.Services.AddScoped<IVaccinationRepository, VaccinationRepository>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
+builder.Services.AddScoped<IGrowthRecordRepository, GrowthRecordRepository>();
+builder.Services.AddScoped<IGrowthStandardsProvider, CdcGrowthStandardsProvider>();
+builder.Services.AddScoped<IGrowthAnalysisEngine, GrowthAnalysisEngine>();
+builder.Services.AddScoped<IGrowthTrendAnalyzer, GrowthTrendAnalyzer>();
+builder.Services.AddScoped<IGrowthInsightGenerator, GrowthInsightGenerator>();
+builder.Services.AddScoped<IGrowthChartDataBuilder, GrowthChartDataBuilder>();
+builder.Services.AddScoped<IGrowthTrackingService, GrowthTrackingService>();
 builder.Services.AddScoped<IMotherProfileService, MotherProfileService>();
 builder.Services.AddScoped<IFatherProfileRepository, FatherProfileRepository>();
 builder.Services.AddScoped<IChildRepository, ChildRepository>();
+builder.Services.AddScoped<IFoodRepository, FoodRepository>();
+builder.Services.AddScoped<IFoodService, FoodService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddMemoryCache();
 // JWT Authentication Configuration
 /************************************************************************************************/
 //this block of code is responsible for configuring JWT authentication in the application.
@@ -114,6 +139,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

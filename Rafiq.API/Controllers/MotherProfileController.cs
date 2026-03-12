@@ -44,8 +44,15 @@ namespace Rafiq.API.Controllers
             var motherId = await GetMotherIdAsync();
             if (motherId == Guid.Empty) return Unauthorized();
 
-            var newBaby = await _motherProfileService.CreateBabyProfileAsync(motherId, dto);
-            return Ok(new { status = "Success", message = "Baby profile created successfully.", data = newBaby });
+            try
+            {
+                var newBaby = await _motherProfileService.CreateBabyProfileAsync(motherId, dto);
+                return Ok(new { status = "Success", message = "Baby profile created successfully.", data = newBaby });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { status = "Error", message = ex.Message });
+            }
         }
 
         [HttpPost("link-father")]
@@ -67,6 +74,41 @@ namespace Rafiq.API.Controllers
             }
 
             return Ok(new { status = "Success", message = "Father profile successfully linked via email." });
+        }
+
+        [HttpPut("edit")]
+        public async Task<IActionResult> EditProfile([FromBody] EditMotherProfileDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized();
+
+            var result = await _motherProfileService.EditProfileAsync(motherId, dto);
+            if (!result)
+            {
+                return BadRequest(new { status = "Error", message = "Failed to update profile." });
+            }
+
+            return Ok(new { status = "Success", message = "Profile updated successfully." });
+        }
+
+        [HttpDelete("delete-account")]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized();
+
+            var result = await _motherProfileService.DeleteAccountAsync(motherId);
+            if (!result)
+            {
+                return BadRequest(new { status = "Error", message = "Failed to delete account." });
+            }
+
+            return Ok(new { status = "Success", message = "Account deleted successfully." });
         }
     }
 }

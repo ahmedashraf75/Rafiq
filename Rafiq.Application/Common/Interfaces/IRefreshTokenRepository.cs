@@ -8,5 +8,6 @@ namespace Rafiq.Application.Common.Interfaces
         Task AddAsync(RefreshToken refreshToken);
         Task<RefreshToken?> GetByTokenAsync(string token);
         Task UpdateAsync(RefreshToken refreshToken);
+        Task<System.Collections.Generic.IEnumerable<RefreshToken>> GetAllTokensByUserIdAsync(System.Guid userId);
     }
 }

@@ -11,17 +11,30 @@ namespace Rafiq.Application.Services.Medical
     public class VaccinationService : IVaccinationService
     {
         private readonly IVaccinationRepository _vaccinationRepo;
+        private readonly IChildRepository _childRepository;
 
-        public VaccinationService(IVaccinationRepository vaccinationRepo)
+        public VaccinationService(IVaccinationRepository vaccinationRepo, IChildRepository childRepository)
         {
             _vaccinationRepo = vaccinationRepo;
+            _childRepository = childRepository;
         }
 
         public async Task<VaccinationResponseDto> CreateVaccinationAsync(CreateVaccinationDto dto)
         {
+            if (dto.ChildId == null || dto.ChildId == Guid.Empty)
+            {
+                throw new ArgumentException("ChildId is required.");
+            }
+
+            var child = await _childRepository.GetByIdAsync(dto.ChildId.Value);
+            if (child == null)
+            {
+                throw new KeyNotFoundException("Child not found.");
+            }
+
             var vaccination = new Vaccination
             {
-                ChildID = dto.ChildId,
+                ChildID = dto.ChildId.Value,
                 VaccineName = dto.VaccineName,
                 AgeGroup = dto.AgeGroup,
                 DueDate = dto.DueDate
@@ -51,7 +64,12 @@ namespace Rafiq.Application.Services.Medical
             var vaccination = await _vaccinationRepo.GetByIdAsync(id);
             if (vaccination == null) return null;
 
-            vaccination.ScheduledDate = dto.ScheduledDate;
+            if (!dto.ScheduledDate.HasValue || dto.ScheduledDate.Value == default)
+            {
+                throw new ArgumentException("Scheduled date is required.");
+            }
+
+            vaccination.ScheduledDate = dto.ScheduledDate.Value;
             
             await _vaccinationRepo.UpdateAsync(vaccination);
             await _vaccinationRepo.SaveChangesAsync();

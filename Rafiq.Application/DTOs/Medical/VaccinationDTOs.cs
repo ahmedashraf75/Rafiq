@@ -6,7 +6,7 @@ namespace Rafiq.Application.DTOs.Medical
     public class CreateVaccinationDto
     {
         [Required]
-        public Guid ChildId { get; set; }
+        public Guid? ChildId { get; set; }
         
         [Required]
         public string VaccineName { get; set; } = string.Empty;
@@ -20,7 +20,7 @@ namespace Rafiq.Application.DTOs.Medical
     public class ScheduleVaccinationDto
     {
         [Required]
-        public DateTime ScheduledDate { get; set; }
+        public DateTime? ScheduledDate { get; set; }
     }
 
     public class VaccinationResponseDto

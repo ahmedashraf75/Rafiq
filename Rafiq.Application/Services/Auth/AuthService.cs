@@ -11,6 +11,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Rafiq.Application.Services.Auth
 {
@@ -22,6 +23,8 @@ namespace Rafiq.Application.Services.Auth
         private readonly IMotherProfileRepository _motherProfileRepository;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
         private readonly IFatherProfileRepository _fatherProfileRepository;
+        private readonly IMemoryCache _memoryCache;
+        private readonly IEmailService _emailService;
 
         public AuthService(UserManager<ApplicationUser> userManager,
                             RoleManager<IdentityRole<Guid>> roleManager,
@@ -29,7 +32,9 @@ namespace Rafiq.Application.Services.Auth
                                IOptions<JwtSettings> jwtOptions,
                                IMotherProfileRepository motherProfileRepository,
                                IRefreshTokenRepository refreshTokenRepository,
-                               IFatherProfileRepository fatherProfileRepository)
+                               IFatherProfileRepository fatherProfileRepository,
+                               IMemoryCache memoryCache,
+                               IEmailService emailService)
         {
 
             _userManager = userManager;
@@ -38,6 +43,8 @@ namespace Rafiq.Application.Services.Auth
             _motherProfileRepository = motherProfileRepository;
             _refreshTokenRepository = refreshTokenRepository;
             _fatherProfileRepository = fatherProfileRepository;
+            _memoryCache = memoryCache;
+            _emailService = emailService;
         }
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
@@ -250,6 +257,94 @@ namespace Rafiq.Application.Services.Auth
 
 
 
+
+        public async Task<AuthResponseDto> ChangePasswordAsync(Guid userId, ChangePasswordDto request)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null) return new AuthResponseDto { IsSuccess = false, Message = "User not found" };
+
+            var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+            if (!result.Succeeded)
+            {
+                return new AuthResponseDto 
+                { 
+                    IsSuccess = false, 
+                    Message = string.Join(", ", result.Errors.Select(e => e.Description)) 
+                };
+            }
+
+            return new AuthResponseDto { IsSuccess = true, Message = "Password changed successfully." };
+        }
+
+        public async Task<bool> ForgetPasswordAsync(ForgetPasswordDto request)
+        {
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null) return false;
+
+            // Generate a 4-digit OTP
+            var otp = new Random().Next(1000, 9999).ToString();
+
+            // Store in memory cache for 10 minutes
+            _memoryCache.Set($"OTP_{request.Email}", otp, TimeSpan.FromMinutes(10));
+
+            // Send Email
+            await _emailService.SendEmailAsync(request.Email, "Reset Your Password - Rafiq", $"Your OTP code is: {otp}");
+
+            return true;
+        }
+
+        public async Task<bool> VerifyOtpAsync(VerifyOtpDto request)
+        {
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null) return false;
+
+            if (_memoryCache.TryGetValue($"OTP_{request.Email}", out string cachedOtp))
+            {
+                if (cachedOtp == request.OtpCode)
+                {
+                    // To prevent immediate reuse slightly, keep an indicator that OTP was verified
+                    _memoryCache.Set($"OTP_VERIFIED_{request.Email}", true, TimeSpan.FromMinutes(10));
+                    _memoryCache.Remove($"OTP_{request.Email}"); // Remove OTP so it cannot be reused
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public async Task<bool> ResetPasswordAsync(ResetPasswordDto request)
+        {
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null) return false;
+
+            // Check if OTP was verified
+            if (_memoryCache.TryGetValue($"OTP_VERIFIED_{request.Email}", out bool isVerified) && isVerified)
+            {
+                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+                var result = await _userManager.ResetPasswordAsync(user, token, request.NewPassword);
+                
+                if (result.Succeeded)
+                {
+                    _memoryCache.Remove($"OTP_VERIFIED_{request.Email}");
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public async Task<bool> LogoutAsync(Guid userId)
+        {
+            // Usually jwt token removal is done on client side.
+            // But we can mark all refresh tokens as revoked.
+            var tokens = await _refreshTokenRepository.GetAllTokensByUserIdAsync(userId);
+            var userTokens = tokens.Where(t => t.IsActive).ToList();
+            
+            foreach(var token in userTokens)
+            {
+                token.RevokedOn = DateTime.UtcNow;
+                await _refreshTokenRepository.UpdateAsync(token);
+            }
+            return true;
+        }
 
         private string GenerateJwtToken(ApplicationUser user, string? role)
         {

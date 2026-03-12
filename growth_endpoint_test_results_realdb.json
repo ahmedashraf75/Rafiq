@@ -1,0 +1,2017 @@
+[
+    {
+        "Scenario":  "Register test mother",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/Auth/register",
+        "RequestBody":  {
+                            "password":  "P@ssw0rd123!",
+                            "fullName":  "Growth Tester",
+                            "dateOfBirth":  "1994-01-01T00:00:00Z",
+                            "email":  "growth.test.20260312083110@example.com",
+                            "role":  "Mother Profile",
+                            "currentPregnancyWeek":  22
+                        },
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "isSuccess":  true,
+                             "message":  "User registered successfully",
+                             "token":  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjE1OWRkM2JlLTUxODgtNDgyNC04ZTRiLTA4ZGU4MDExYjdhYiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Imdyb3d0aC50ZXN0LjIwMjYwMzEyMDgzMTEwQGV4YW1wbGUuY29tIiwianRpIjoiMDc5YWZkNzktMDRjMC00ZjllLWI1YzItYjYxZDc3M2UzYWNmIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiTW90aGVyIFByb2ZpbGUiLCJleHAiOjE3NzMzMDc4NzIsImlzcyI6IlJhZmlxQVBJIiwiYXVkIjoiUmFmaXFBcHAifQ.Lcq0-zQ-VWCDnSBrfyp-c9fJOl8zpVEw_KB_wcfPPMY",
+                             "refreshToken":  "ZKjZuk06hHPQqxwjBLC16z2O0mQ1t5WIWT199bb8/L1LWrTH+t6TCwK4VyijntLEnuMqKw/XPsaXeDPlKpkgSw=="
+                         },
+        "Explanation":  "Create a new mother account for authenticated growth tests.",
+        "Verdict":  "Correct (200 expected)"
+    },
+    {
+        "Scenario":  "Login test mother",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/Auth/login",
+        "RequestBody":  {
+                            "password":  "P@ssw0rd123!",
+                            "email":  "growth.test.20260312083110@example.com"
+                        },
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "isSuccess":  true,
+                             "message":  "Login successful",
+                             "token":  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjE1OWRkM2JlLTUxODgtNDgyNC04ZTRiLTA4ZGU4MDExYjdhYiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Imdyb3d0aC50ZXN0LjIwMjYwMzEyMDgzMTEwQGV4YW1wbGUuY29tIiwianRpIjoiZDA3ZmU3MzEtNzA5Ny00MzQyLTgyOWYtMjIwMjEzNmMwOTE1IiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiTW90aGVyIFByb2ZpbGUiLCJleHAiOjE3NzMzMDc4NzIsImlzcyI6IlJhZmlxQVBJIiwiYXVkIjoiUmFmaXFBcHAifQ.xZjbNvEOhmjK460y_SmwPiQNJPKpf4EBOjv5swVc7zI",
+                             "refreshToken":  "e2stKvtTv95Xwhy90cq5dGzirpsysb6Ua89UqK5ID0c0Rgv5cnUDXV5Olq2JHH/sr+VwOggXQ8iKVH4tC7EDhQ=="
+                         },
+        "Explanation":  "Obtain JWT access token.",
+        "Verdict":  "Correct (200 expected)"
+    },
+    {
+        "Scenario":  "Create child A",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/MotherProfile/baby",
+        "RequestBody":  {
+                            "gender":  1,
+                            "weight":  3.2,
+                            "dateOfBirth":  "2024-04-20T00:00:00Z",
+                            "nickname":  "Baby A",
+                            "height":  50
+                        },
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "status":  "Success",
+                             "message":  "Baby profile created successfully.",
+                             "data":  {
+                                          "id":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                          "nickname":  "Baby A",
+                                          "dateOfBirth":  "2024-04-20T00:00:00Z",
+                                          "height":  50,
+                                          "weight":  3.2,
+                                          "gender":  1
+                                      }
+                         },
+        "Explanation":  "Create child profile used by growth endpoints.",
+        "Verdict":  "Correct (200 expected)"
+    },
+    {
+        "Scenario":  "Create child B (no growth records)",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/MotherProfile/baby",
+        "RequestBody":  {
+                            "gender":  0,
+                            "weight":  3.5,
+                            "dateOfBirth":  "2025-01-15T00:00:00Z",
+                            "nickname":  "Baby B",
+                            "height":  52
+                        },
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "status":  "Success",
+                             "message":  "Baby profile created successfully.",
+                             "data":  {
+                                          "id":  "a55e4c83-f7e7-4e1b-af47-80c0d3ecf758",
+                                          "nickname":  "Baby B",
+                                          "dateOfBirth":  "2025-01-15T00:00:00Z",
+                                          "height":  52,
+                                          "weight":  3.5,
+                                          "gender":  0
+                                      }
+                         },
+        "Explanation":  "Create second child to test empty-dashboard behavior.",
+        "Verdict":  "Correct (200 expected)"
+    },
+    {
+        "Scenario":  "Add growth valid #1",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  75,
+                            "weightKg":  10.5,
+                            "measurementDate":  "2025-04-20T00:00:00Z",
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "status":  "Success",
+                             "message":  "Growth record added successfully.",
+                             "data":  {
+                                          "id":  "125d2d12-eb3b-40f0-b4bc-a9cc2ad17bf7",
+                                          "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                          "measurementDate":  "2025-04-20T00:00:00Z",
+                                          "ageInMonths":  11.99,
+                                          "weightKg":  10.5,
+                                          "heightCm":  75,
+                                          "weightAssessment":  {
+                                                                   "metricType":  0,
+                                                                   "value":  10.5,
+                                                                   "ageInMonths":  11.991786447638603,
+                                                                   "expectedMedian":  9.513881455092402,
+                                                                   "zScore":  0.91,
+                                                                   "percentile":  81.97,
+                                                                   "rangeStatus":  "HealthyRange"
+                                                               },
+                                          "heightAssessment":  {
+                                                                   "metricType":  1,
+                                                                   "value":  75,
+                                                                   "ageInMonths":  11.991786447638603,
+                                                                   "expectedMedian":  73.78038349426078,
+                                                                   "zScore":  0.42,
+                                                                   "percentile":  66.35,
+                                                                   "rangeStatus":  "HealthyRange"
+                                                               },
+                                          "overallStatus":  "HealthyRange",
+                                          "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                          "insights":  [
+                                                           "Weight is within the healthy range (about 82.0th percentile).",
+                                                           "Height is within the healthy range (about 66.4th percentile)."
+                                                       ]
+                                      }
+                         },
+        "Explanation":  "Valid growth record at about 12 months age.",
+        "Verdict":  "Correct (200 expected)"
+    },
+    {
+        "Scenario":  "Add growth valid #2",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  80,
+                            "weightKg":  11.2,
+                            "measurementDate":  "2025-10-20T00:00:00Z",
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "status":  "Success",
+                             "message":  "Growth record added successfully.",
+                             "data":  {
+                                          "id":  "ef7458ff-86fa-445a-9818-64183f404fbf",
+                                          "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                          "measurementDate":  "2025-10-20T00:00:00Z",
+                                          "ageInMonths":  18,
+                                          "weightKg":  11.2,
+                                          "heightCm":  80,
+                                          "weightAssessment":  {
+                                                                   "metricType":  0,
+                                                                   "value":  11.2,
+                                                                   "ageInMonths":  18.0041067761807,
+                                                                   "expectedMedian":  10.988364329106776,
+                                                                   "zScore":  0.18,
+                                                                   "percentile":  57.17,
+                                                                   "rangeStatus":  "HealthyRange"
+                                                               },
+                                          "heightAssessment":  {
+                                                                   "metricType":  1,
+                                                                   "value":  80,
+                                                                   "ageInMonths":  18.0041067761807,
+                                                                   "expectedMedian":  80.31075633190966,
+                                                                   "zScore":  -0.1,
+                                                                   "percentile":  46.15,
+                                                                   "rangeStatus":  "HealthyRange"
+                                                               },
+                                          "overallStatus":  "HealthyRange",
+                                          "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                          "insights":  [
+                                                           "Weight is within the healthy range (about 57.2th percentile).",
+                                                           "Height is within the healthy range (about 46.2th percentile)."
+                                                       ]
+                                      }
+                         },
+        "Explanation":  "Second valid record for trend analysis.",
+        "Verdict":  "Correct (200 expected)"
+    },
+    {
+        "Scenario":  "Add growth edge min in-range",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  20,
+                            "weightKg":  0.1,
+                            "measurementDate":  "2024-05-01T00:00:00Z",
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "status":  "Success",
+                             "message":  "Growth record added successfully.",
+                             "data":  {
+                                          "id":  "97ec7074-68fd-4bca-8e2d-f2bae2fc0cff",
+                                          "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                          "measurementDate":  "2024-05-01T00:00:00Z",
+                                          "ageInMonths":  0.36,
+                                          "weightKg":  0.1,
+                                          "heightCm":  20,
+                                          "weightAssessment":  {
+                                                                   "metricType":  0,
+                                                                   "value":  0.1,
+                                                                   "ageInMonths":  0.3613963039014374,
+                                                                   "expectedMedian":  3.687105110205339,
+                                                                   "zScore":  -5.1,
+                                                                   "percentile":  0,
+                                                                   "rangeStatus":  "UnderExpectedRange"
+                                                               },
+                                          "heightAssessment":  {
+                                                                   "metricType":  1,
+                                                                   "value":  20,
+                                                                   "ageInMonths":  0.3613963039014374,
+                                                                   "expectedMedian":  51.01906332,
+                                                                   "zScore":  -31.54,
+                                                                   "percentile":  0,
+                                                                   "rangeStatus":  "UnderExpectedRange"
+                                                               },
+                                          "overallStatus":  "UnderExpectedRange",
+                                          "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                          "insights":  [
+                                                           "Weight is below the expected range (about 0.0th percentile).",
+                                                           "Height is below the expected range (about 0.0th percentile)."
+                                                       ]
+                                      }
+                         },
+        "Explanation":  "Boundary values exactly at accepted minimums.",
+        "Verdict":  "Correct (200 expected by model validation rules)"
+    },
+    {
+        "Scenario":  "Add growth edge max in-range",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  220,
+                            "weightKg":  80,
+                            "measurementDate":  "2026-01-01T00:00:00Z",
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "status":  "Success",
+                             "message":  "Growth record added successfully.",
+                             "data":  {
+                                          "id":  "24c4febc-8cec-424b-a39c-032887a7330c",
+                                          "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                          "measurementDate":  "2026-01-01T00:00:00Z",
+                                          "ageInMonths":  20.4,
+                                          "weightKg":  80,
+                                          "heightCm":  220,
+                                          "weightAssessment":  {
+                                                                   "metricType":  0,
+                                                                   "value":  80,
+                                                                   "ageInMonths":  20.40246406570842,
+                                                                   "expectedMedian":  11.446499069271047,
+                                                                   "zScore":  10.91,
+                                                                   "percentile":  100,
+                                                                   "rangeStatus":  "AboveExpectedRange"
+                                                               },
+                                          "heightAssessment":  {
+                                                                   "metricType":  1,
+                                                                   "value":  220,
+                                                                   "ageInMonths":  20.40246406570842,
+                                                                   "expectedMedian":  82.5959170711499,
+                                                                   "zScore":  47.05,
+                                                                   "percentile":  100,
+                                                                   "rangeStatus":  "AboveExpectedRange"
+                                                               },
+                                          "overallStatus":  "AboveExpectedRange",
+                                          "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                          "insights":  [
+                                                           "Weight is above the expected range (about 100.0th percentile).",
+                                                           "Height is above the expected range (about 100.0th percentile)."
+                                                       ]
+                                      }
+                         },
+        "Explanation":  "Boundary values exactly at accepted maximums.",
+        "Verdict":  "Correct (200 expected by model validation rules)"
+    },
+    {
+        "Scenario":  "Add growth invalid missing measurementDate",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  79,
+                            "weightKg":  11.1,
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  400,
+        "ResponseBody":  {
+                             "status":  "Error",
+                             "message":  "Measurement date cannot be before the child date of birth."
+                         },
+        "Explanation":  "Missing date field should not be accepted.",
+        "Verdict":  "Check expected behavior (400 expected)"
+    },
+    {
+        "Scenario":  "Add growth invalid future measurement date",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  83,
+                            "weightKg":  12,
+                            "measurementDate":  "2099-01-01T00:00:00Z",
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  400,
+        "ResponseBody":  {
+                             "status":  "Error",
+                             "message":  "Measurement date cannot be in the future."
+                         },
+        "Explanation":  "Future date is blocked by service validation.",
+        "Verdict":  "Check expected behavior (400 expected)"
+    },
+    {
+        "Scenario":  "Add growth invalid out-of-range values",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  10,
+                            "weightKg":  0,
+                            "measurementDate":  "2025-05-01T00:00:00Z",
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  400,
+        "ResponseBody":  {
+                             "type":  "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                             "title":  "One or more validation errors occurred.",
+                             "status":  400,
+                             "errors":  {
+                                            "HeightCm":  [
+                                                             "The field HeightCm must be between 20 and 220."
+                                                         ],
+                                            "WeightKg":  [
+                                                             "The field WeightKg must be between 0.1 and 80."
+                                                         ]
+                                        },
+                             "traceId":  "00-034875ad5e2960fb2541f1a4172d2136-33ff3af50aa61e06-00"
+                         },
+        "Explanation":  "Values below range limits should fail model validation.",
+        "Verdict":  "Check expected behavior (400 expected)"
+    },
+    {
+        "Scenario":  "Add growth invalid unknown child",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  72,
+                            "weightKg":  9,
+                            "measurementDate":  "2025-04-20T00:00:00Z",
+                            "childId":  "11111111-1111-1111-1111-111111111111"
+                        },
+        "ResponseStatus":  404,
+        "ResponseBody":  {
+                             "status":  "Error",
+                             "message":  "Child not found."
+                         },
+        "Explanation":  "Unknown childId should return not found.",
+        "Verdict":  "Check expected behavior (404 expected)"
+    },
+    {
+        "Scenario":  "Get dashboard valid child A",
+        "Method":  "GET",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords/child/ff346493-b7ba-4ec9-b838-731bc727ebfa",
+        "RequestBody":  null,
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "status":  "Success",
+                             "data":  {
+                                          "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                          "dateOfBirth":  "2024-04-20T00:00:00",
+                                          "gender":  1,
+                                          "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                          "latestRecord":  {
+                                                               "id":  "24c4febc-8cec-424b-a39c-032887a7330c",
+                                                               "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                                               "measurementDate":  "2026-01-01T00:00:00",
+                                                               "ageInMonths":  20.4,
+                                                               "weightKg":  80,
+                                                               "heightCm":  220,
+                                                               "weightAssessment":  {
+                                                                                        "metricType":  0,
+                                                                                        "value":  80,
+                                                                                        "ageInMonths":  20.40246406570842,
+                                                                                        "expectedMedian":  11.446499069271047,
+                                                                                        "zScore":  10.91,
+                                                                                        "percentile":  100,
+                                                                                        "rangeStatus":  "AboveExpectedRange"
+                                                                                    },
+                                                               "heightAssessment":  {
+                                                                                        "metricType":  1,
+                                                                                        "value":  220,
+                                                                                        "ageInMonths":  20.40246406570842,
+                                                                                        "expectedMedian":  82.5959170711499,
+                                                                                        "zScore":  47.05,
+                                                                                        "percentile":  100,
+                                                                                        "rangeStatus":  "AboveExpectedRange"
+                                                                                    },
+                                                               "overallStatus":  "AboveExpectedRange",
+                                                               "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                                               "insights":  [
+                                                                                "Weight is above the expected range (about 100.0th percentile).",
+                                                                                "Height is above the expected range (about 100.0th percentile)."
+                                                                            ]
+                                                           },
+                                          "records":  [
+                                                          {
+                                                              "id":  "97ec7074-68fd-4bca-8e2d-f2bae2fc0cff",
+                                                              "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                                              "measurementDate":  "2024-05-01T00:00:00",
+                                                              "ageInMonths":  0.36,
+                                                              "weightKg":  0.1,
+                                                              "heightCm":  20,
+                                                              "weightAssessment":  {
+                                                                                       "metricType":  0,
+                                                                                       "value":  0.1,
+                                                                                       "ageInMonths":  0.3613963039014374,
+                                                                                       "expectedMedian":  3.687105110205339,
+                                                                                       "zScore":  -5.1,
+                                                                                       "percentile":  0,
+                                                                                       "rangeStatus":  "UnderExpectedRange"
+                                                                                   },
+                                                              "heightAssessment":  {
+                                                                                       "metricType":  1,
+                                                                                       "value":  20,
+                                                                                       "ageInMonths":  0.3613963039014374,
+                                                                                       "expectedMedian":  51.01906332,
+                                                                                       "zScore":  -31.54,
+                                                                                       "percentile":  0,
+                                                                                       "rangeStatus":  "UnderExpectedRange"
+                                                                                   },
+                                                              "overallStatus":  "UnderExpectedRange",
+                                                              "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                                              "insights":  [
+                                                                               "Weight is below the expected range (about 0.0th percentile).",
+                                                                               "Height is below the expected range (about 0.0th percentile)."
+                                                                           ]
+                                                          },
+                                                          {
+                                                              "id":  "125d2d12-eb3b-40f0-b4bc-a9cc2ad17bf7",
+                                                              "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                                              "measurementDate":  "2025-04-20T00:00:00",
+                                                              "ageInMonths":  11.99,
+                                                              "weightKg":  10.5,
+                                                              "heightCm":  75,
+                                                              "weightAssessment":  {
+                                                                                       "metricType":  0,
+                                                                                       "value":  10.5,
+                                                                                       "ageInMonths":  11.991786447638603,
+                                                                                       "expectedMedian":  9.513881455092402,
+                                                                                       "zScore":  0.91,
+                                                                                       "percentile":  81.97,
+                                                                                       "rangeStatus":  "HealthyRange"
+                                                                                   },
+                                                              "heightAssessment":  {
+                                                                                       "metricType":  1,
+                                                                                       "value":  75,
+                                                                                       "ageInMonths":  11.991786447638603,
+                                                                                       "expectedMedian":  73.78038349426078,
+                                                                                       "zScore":  0.42,
+                                                                                       "percentile":  66.35,
+                                                                                       "rangeStatus":  "HealthyRange"
+                                                                                   },
+                                                              "overallStatus":  "HealthyRange",
+                                                              "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                                              "insights":  [
+                                                                               "Weight is within the healthy range (about 82.0th percentile).",
+                                                                               "Height is within the healthy range (about 66.4th percentile)."
+                                                                           ]
+                                                          },
+                                                          {
+                                                              "id":  "ef7458ff-86fa-445a-9818-64183f404fbf",
+                                                              "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                                              "measurementDate":  "2025-10-20T00:00:00",
+                                                              "ageInMonths":  18,
+                                                              "weightKg":  11.2,
+                                                              "heightCm":  80,
+                                                              "weightAssessment":  {
+                                                                                       "metricType":  0,
+                                                                                       "value":  11.2,
+                                                                                       "ageInMonths":  18.0041067761807,
+                                                                                       "expectedMedian":  10.988364329106776,
+                                                                                       "zScore":  0.18,
+                                                                                       "percentile":  57.17,
+                                                                                       "rangeStatus":  "HealthyRange"
+                                                                                   },
+                                                              "heightAssessment":  {
+                                                                                       "metricType":  1,
+                                                                                       "value":  80,
+                                                                                       "ageInMonths":  18.0041067761807,
+                                                                                       "expectedMedian":  80.31075633190966,
+                                                                                       "zScore":  -0.1,
+                                                                                       "percentile":  46.15,
+                                                                                       "rangeStatus":  "HealthyRange"
+                                                                                   },
+                                                              "overallStatus":  "HealthyRange",
+                                                              "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                                              "insights":  [
+                                                                               "Weight is within the healthy range (about 57.2th percentile).",
+                                                                               "Height is within the healthy range (about 46.2th percentile)."
+                                                                           ]
+                                                          },
+                                                          {
+                                                              "id":  "24c4febc-8cec-424b-a39c-032887a7330c",
+                                                              "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa",
+                                                              "measurementDate":  "2026-01-01T00:00:00",
+                                                              "ageInMonths":  20.4,
+                                                              "weightKg":  80,
+                                                              "heightCm":  220,
+                                                              "weightAssessment":  {
+                                                                                       "metricType":  0,
+                                                                                       "value":  80,
+                                                                                       "ageInMonths":  20.40246406570842,
+                                                                                       "expectedMedian":  11.446499069271047,
+                                                                                       "zScore":  10.91,
+                                                                                       "percentile":  100,
+                                                                                       "rangeStatus":  "AboveExpectedRange"
+                                                                                   },
+                                                              "heightAssessment":  {
+                                                                                       "metricType":  1,
+                                                                                       "value":  220,
+                                                                                       "ageInMonths":  20.40246406570842,
+                                                                                       "expectedMedian":  82.5959170711499,
+                                                                                       "zScore":  47.05,
+                                                                                       "percentile":  100,
+                                                                                       "rangeStatus":  "AboveExpectedRange"
+                                                                                   },
+                                                              "overallStatus":  "AboveExpectedRange",
+                                                              "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                                              "insights":  [
+                                                                               "Weight is above the expected range (about 100.0th percentile).",
+                                                                               "Height is above the expected range (about 100.0th percentile)."
+                                                                           ]
+                                                          }
+                                                      ],
+                                          "trend":  {
+                                                        "weightTrend":  "RapidGrowth",
+                                                        "heightTrend":  "RapidGrowth",
+                                                        "overallTrend":  "RapidGrowth",
+                                                        "weightZScoreDelta":  16.01,
+                                                        "heightZScoreDelta":  78.59,
+                                                        "periodMonths":  20.04
+                                                    },
+                                          "chartData":  {
+                                                            "observations":  [
+                                                                                 {
+                                                                                     "measurementDate":  "2024-05-01T00:00:00",
+                                                                                     "ageInMonths":  0.36,
+                                                                                     "weightKg":  0.1,
+                                                                                     "heightCm":  20
+                                                                                 },
+                                                                                 {
+                                                                                     "measurementDate":  "2025-04-20T00:00:00",
+                                                                                     "ageInMonths":  11.99,
+                                                                                     "weightKg":  10.5,
+                                                                                     "heightCm":  75
+                                                                                 },
+                                                                                 {
+                                                                                     "measurementDate":  "2025-10-20T00:00:00",
+                                                                                     "ageInMonths":  18,
+                                                                                     "weightKg":  11.2,
+                                                                                     "heightCm":  80
+                                                                                 },
+                                                                                 {
+                                                                                     "measurementDate":  "2026-01-01T00:00:00",
+                                                                                     "ageInMonths":  20.4,
+                                                                                     "weightKg":  80,
+                                                                                     "heightCm":  220
+                                                                                 }
+                                                                             ],
+                                                            "weightCurves":  [
+                                                                                 {
+                                                                                     "label":  "P3",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  2.41
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  3.08
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  3.7
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  4.27
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  4.8
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  5.29
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  5.74
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  6.15
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  6.54
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  6.89
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  7.22
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  7.52
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  7.8
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  8.06
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  8.29
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  8.52
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  8.72
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  8.92
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  9.1
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  9.27
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  9.43
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  9.58
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  9.72
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  9.85
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  9.99
+                                                                                                    }
+                                                                                                ]
+                                                                                 },
+                                                                                 {
+                                                                                     "label":  "P50",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  3.4
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  4.17
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  4.89
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  5.55
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  6.15
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  6.7
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  7.21
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  7.68
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  8.11
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  8.5
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  8.87
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  9.2
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  9.52
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  9.81
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  10.07
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  10.32
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  10.56
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  10.78
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  10.99
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  11.18
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  11.37
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  11.55
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  11.73
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  11.89
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  12.05
+                                                                                                    }
+                                                                                                ]
+                                                                                 },
+                                                                                 {
+                                                                                     "label":  "P97",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  4.15
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  5.07
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  5.93
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  6.7
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  7.42
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  8.07
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  8.67
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  9.21
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  9.72
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  10.18
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  10.61
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  11.01
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  11.37
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  11.72
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  12.04
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  12.34
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  12.63
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  12.9
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  13.16
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  13.41
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  13.65
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  13.89
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  14.12
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  14.34
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  14.57
+                                                                                                    }
+                                                                                                ]
+                                                                                 }
+                                                                             ],
+                                                            "heightCurves":  [
+                                                                                 {
+                                                                                     "label":  "P3",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  45.09
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  49.21
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  52.29
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  54.74
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  56.83
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  58.68
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  60.34
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  61.87
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  63.3
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  64.63
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  65.89
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  67.08
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  68.22
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  69.31
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  70.36
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  71.36
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  72.34
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  73.28
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  74.19
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  75.08
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  75.94
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  76.78
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  77.59
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  78.39
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  79.17
+                                                                                                    }
+                                                                                                ]
+                                                                                 },
+                                                                                 {
+                                                                                     "label":  "P50",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  49.29
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  53.48
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  56.69
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  59.28
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  61.5
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  63.47
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  65.26
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  66.91
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  68.45
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  69.89
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  71.26
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  72.55
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  73.79
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  74.98
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  76.12
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  77.22
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  78.28
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  79.31
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  80.31
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  81.28
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  82.22
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  83.14
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  84.04
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  84.92
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  85.77
+                                                                                                    }
+                                                                                                ]
+                                                                                 },
+                                                                                 {
+                                                                                     "label":  "P97",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  53.77
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  57.68
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  60.77
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  63.34
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  65.59
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  67.61
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  69.47
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  71.19
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  72.8
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  74.33
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  75.78
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  77.16
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  78.49
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  79.76
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  80.99
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  82.18
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  83.33
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  84.45
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  85.53
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  86.59
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  87.62
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  88.63
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  89.61
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  90.57
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  91.51
+                                                                                                    }
+                                                                                                ]
+                                                                                 }
+                                                                             ]
+                                                        },
+                                          "insights":  [
+                                                           "Weight is above the expected range (about 100.0th percentile).",
+                                                           "Height is above the expected range (about 100.0th percentile).",
+                                                           "Weight growth trend is rising faster than expected.",
+                                                           "Height growth trend is rising faster than expected."
+                                                       ]
+                                      }
+                         },
+        "Explanation":  "Fetch dashboard after adding multiple records.",
+        "Verdict":  "Correct (200 expected)"
+    },
+    {
+        "Scenario":  "Get dashboard unknown child",
+        "Method":  "GET",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords/child/11111111-1111-1111-1111-111111111111",
+        "RequestBody":  null,
+        "ResponseStatus":  404,
+        "ResponseBody":  {
+                             "status":  "Error",
+                             "message":  "Child not found."
+                         },
+        "Explanation":  "Unknown child dashboard lookup.",
+        "Verdict":  "Check expected behavior (404 expected)"
+    },
+    {
+        "Scenario":  "Get dashboard child B with no records",
+        "Method":  "GET",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords/child/a55e4c83-f7e7-4e1b-af47-80c0d3ecf758",
+        "RequestBody":  null,
+        "ResponseStatus":  200,
+        "ResponseBody":  {
+                             "status":  "Success",
+                             "data":  {
+                                          "childId":  "a55e4c83-f7e7-4e1b-af47-80c0d3ecf758",
+                                          "dateOfBirth":  "2025-01-15T00:00:00",
+                                          "gender":  0,
+                                          "standardUsed":  "CDC 2000 Growth Charts (LMS)",
+                                          "latestRecord":  null,
+                                          "records":  [
+
+                                                      ],
+                                          "trend":  {
+                                                        "weightTrend":  "InsufficientData",
+                                                        "heightTrend":  "InsufficientData",
+                                                        "overallTrend":  "InsufficientData",
+                                                        "weightZScoreDelta":  null,
+                                                        "heightZScoreDelta":  null,
+                                                        "periodMonths":  null
+                                                    },
+                                          "chartData":  {
+                                                            "observations":  [
+
+                                                                             ],
+                                                            "weightCurves":  [
+                                                                                 {
+                                                                                     "label":  "P3",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  2.36
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  3.21
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  3.98
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  4.67
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  5.28
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  5.84
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  6.33
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  6.77
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  7.17
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  7.53
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  7.85
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  8.15
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  8.41
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  8.65
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  8.87
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  9.07
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  9.25
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  9.42
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  9.58
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  9.73
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  9.87
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  10.01
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  10.14
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  10.26
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  10.38
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  25,
+                                                                                                        "value":  10.5
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  26,
+                                                                                                        "value":  10.62
+                                                                                                    }
+                                                                                                ]
+                                                                                 },
+                                                                                 {
+                                                                                     "label":  "P50",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  3.53
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  4.44
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  5.28
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  6.03
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  6.72
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  7.34
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  7.9
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  8.4
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  8.86
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  9.28
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  9.66
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  10
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  10.31
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  10.59
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  10.86
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  11.09
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  11.32
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  11.52
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  11.71
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  11.89
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  12.06
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  12.22
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  12.38
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  12.53
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  12.67
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  25,
+                                                                                                        "value":  12.81
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  26,
+                                                                                                        "value":  12.95
+                                                                                                    }
+                                                                                                ]
+                                                                                 },
+                                                                                 {
+                                                                                     "label":  "P97",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  4.34
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  5.44
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  6.44
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  7.35
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  8.17
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  8.91
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  9.57
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  10.17
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  10.71
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  11.2
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  11.64
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  12.04
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  12.4
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  12.73
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  13.03
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  13.31
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  13.57
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  13.81
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  14.03
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  14.24
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  14.45
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  14.64
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  14.83
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  15.01
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  15.19
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  25,
+                                                                                                        "value":  15.36
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  26,
+                                                                                                        "value":  15.54
+                                                                                                    }
+                                                                                                ]
+                                                                                 }
+                                                                             ],
+                                                            "heightCurves":  [
+                                                                                 {
+                                                                                     "label":  "P3",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  44.93
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  50.09
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  53.73
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  56.5
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  58.78
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  60.74
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  62.49
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  64.06
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  65.51
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  66.84
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  68.09
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  69.26
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  70.37
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  71.42
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  72.43
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  73.39
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  74.31
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  75.2
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  76.05
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  76.88
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  77.68
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  78.45
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  79.2
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  79.94
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  80.65
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  25,
+                                                                                                        "value":  81.37
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  26,
+                                                                                                        "value":  82.11
+                                                                                                    }
+                                                                                                ]
+                                                                                 },
+                                                                                 {
+                                                                                     "label":  "P50",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  49.99
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  54.66
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  58.12
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  60.84
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  63.15
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  65.17
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  66.99
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  68.66
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  70.2
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  71.65
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  73.01
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  74.29
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  75.52
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  76.69
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  77.82
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  78.9
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  79.94
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  80.95
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  81.92
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  82.87
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  83.79
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  84.69
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  85.56
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  86.42
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  87.25
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  25,
+                                                                                                        "value":  88.06
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  26,
+                                                                                                        "value":  88.84
+                                                                                                    }
+                                                                                                ]
+                                                                                 },
+                                                                                 {
+                                                                                     "label":  "P97",
+                                                                                     "points":  [
+                                                                                                    {
+                                                                                                        "ageInMonths":  0,
+                                                                                                        "value":  54.31
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  1,
+                                                                                                        "value":  58.98
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  2,
+                                                                                                        "value":  62.49
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  3,
+                                                                                                        "value":  65.28
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  4,
+                                                                                                        "value":  67.66
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  5,
+                                                                                                        "value":  69.76
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  6,
+                                                                                                        "value":  71.66
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  7,
+                                                                                                        "value":  73.4
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  8,
+                                                                                                        "value":  75.02
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  9,
+                                                                                                        "value":  76.54
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  10,
+                                                                                                        "value":  77.97
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  11,
+                                                                                                        "value":  79.32
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  12,
+                                                                                                        "value":  80.62
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  13,
+                                                                                                        "value":  81.86
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  14,
+                                                                                                        "value":  83.04
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  15,
+                                                                                                        "value":  84.19
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  16,
+                                                                                                        "value":  85.29
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  17,
+                                                                                                        "value":  86.36
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  18,
+                                                                                                        "value":  87.4
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  19,
+                                                                                                        "value":  88.4
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  20,
+                                                                                                        "value":  89.38
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  21,
+                                                                                                        "value":  90.33
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  22,
+                                                                                                        "value":  91.26
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  23,
+                                                                                                        "value":  92.16
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  24,
+                                                                                                        "value":  93.05
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  25,
+                                                                                                        "value":  93.94
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "ageInMonths":  26,
+                                                                                                        "value":  94.83
+                                                                                                    }
+                                                                                                ]
+                                                                                 }
+                                                                             ]
+                                                        },
+                                          "insights":  [
+                                                           "Weight trend needs more records to evaluate reliably.",
+                                                           "Height trend needs more records to evaluate reliably."
+                                                       ]
+                                      }
+                         },
+        "Explanation":  "Existing child but no measurements yet.",
+        "Verdict":  "Correct (200 expected with empty records)"
+    },
+    {
+        "Scenario":  "Get dashboard unauthorized",
+        "Method":  "GET",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords/child/ff346493-b7ba-4ec9-b838-731bc727ebfa",
+        "RequestBody":  null,
+        "ResponseStatus":  401,
+        "ResponseBody":  null,
+        "Explanation":  "Growth dashboard requires authentication.",
+        "Verdict":  "Check expected behavior (401 expected)"
+    },
+    {
+        "Scenario":  "Add growth unauthorized",
+        "Method":  "POST",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  75,
+                            "weightKg":  10.5,
+                            "measurementDate":  "2025-04-20T00:00:00Z",
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  401,
+        "ResponseBody":  null,
+        "Explanation":  "Create growth record without token should fail.",
+        "Verdict":  "Check expected behavior (401 expected)"
+    },
+    {
+        "Scenario":  "PUT not supported on growth root",
+        "Method":  "PUT",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  {
+                            "heightCm":  75,
+                            "weightKg":  10.5,
+                            "measurementDate":  "2025-04-20T00:00:00Z",
+                            "childId":  "ff346493-b7ba-4ec9-b838-731bc727ebfa"
+                        },
+        "ResponseStatus":  405,
+        "ResponseBody":  null,
+        "Explanation":  "Method not implemented by controller.",
+        "Verdict":  "Check expected behavior (405 expected)"
+    },
+    {
+        "Scenario":  "DELETE not supported on growth root",
+        "Method":  "DELETE",
+        "Endpoint":  "http://localhost:5108/api/GrowthRecords",
+        "RequestBody":  null,
+        "ResponseStatus":  405,
+        "ResponseBody":  null,
+        "Explanation":  "Method not implemented by controller.",
+        "Verdict":  "Check expected behavior (405 expected)"
+    }
+]

@@ -1,4 +1,4 @@
-﻿using Rafiq.Application.DTOs.Auth;
+using Rafiq.Application.DTOs.Auth;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,5 +10,10 @@ namespace Rafiq.Application.Common.Interfaces
         Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request);
         Task<AuthResponseDto> LoginAsync(LoginRequestDto request);
         Task<AuthResponseDto> RefreshTokenAsync(TokenRequestDto request);
+        Task<AuthResponseDto> ChangePasswordAsync(Guid userId, ChangePasswordDto request);
+        Task<bool> ForgetPasswordAsync(ForgetPasswordDto request);
+        Task<bool> VerifyOtpAsync(VerifyOtpDto request);
+        Task<bool> ResetPasswordAsync(ResetPasswordDto request);
+        Task<bool> LogoutAsync(Guid userId);
     }
 }

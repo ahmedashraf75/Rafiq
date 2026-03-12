@@ -45,14 +45,24 @@ namespace Rafiq.Application.Services.Users
 
         public async Task<BabyProfileResponseDto> CreateBabyProfileAsync(Guid motherId, CreateBabyProfileDto dto)
         {
+            if (!dto.DateOfBirth.HasValue || dto.DateOfBirth.Value == default)
+            {
+                throw new ArgumentException("Date of birth is required.");
+            }
+
+            if (!dto.Gender.HasValue)
+            {
+                throw new ArgumentException("Gender is required.");
+            }
+
             var child = new Child
             {
                 MotherProfileId = motherId,
                 Nickname = dto.Nickname,
-                DateOfBirth = dto.DateOfBirth,
+                DateOfBirth = dto.DateOfBirth.Value,
                 Height = dto.Height,
                 Weight = dto.Weight,
-                Gender = dto.Gender,
+                Gender = dto.Gender.Value,
                 FirstName = dto.Nickname,
                 LastName = dto.Nickname
             };
@@ -68,6 +78,33 @@ namespace Rafiq.Application.Services.Users
                 Weight = child.Weight,
                 Gender = child.Gender
             };
+        }
+
+        public async Task<bool> EditProfileAsync(Guid motherId, EditMotherProfileDto dto)
+        {
+            var user = await _userManager.FindByIdAsync(motherId.ToString());
+            if (user == null) return false;
+
+            user.FirstName = dto.FirstName;
+            user.LastName = dto.LastName;
+            user.Email = dto.Email;
+            user.UserName = dto.Email; // Keep UserName and Email in sync
+            user.DateOfBirth = dto.DateOfBirth;
+
+            var result = await _userManager.UpdateAsync(user);
+            return result.Succeeded;
+        }
+
+        public async Task<bool> DeleteAccountAsync(Guid motherId)
+        {
+            var user = await _userManager.FindByIdAsync(motherId.ToString());
+            if (user == null) return false;
+
+            user.IsDeleted = true; // Soft delete
+            user.IsActive = false;
+
+            var result = await _userManager.UpdateAsync(user);
+            return result.Succeeded;
         }
     }
 }

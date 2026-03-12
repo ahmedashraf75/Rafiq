@@ -32,5 +32,12 @@ namespace Rafiq.Infrastructure.Repositories
             _context.RefreshTokens.Update(refreshToken);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<System.Collections.Generic.IEnumerable<RefreshToken>> GetAllTokensByUserIdAsync(System.Guid userId)
+        {
+            return await _context.RefreshTokens
+                .Where(rt => rt.ApplicationUserId == userId)
+                .ToListAsync();
+        }
     }
 }

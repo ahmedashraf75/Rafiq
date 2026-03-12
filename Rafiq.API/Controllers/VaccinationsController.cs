@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Medical;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Rafiq.API.Controllers
@@ -27,8 +28,19 @@ namespace Rafiq.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            var newVaccination = await _vaccinationService.CreateVaccinationAsync(dto);
-            return Ok(new { status = "Success", message = "Vaccination record created.", data = newVaccination });
+            try
+            {
+                var newVaccination = await _vaccinationService.CreateVaccinationAsync(dto);
+                return Ok(new { status = "Success", message = "Vaccination record created.", data = newVaccination });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { status = "Error", message = ex.Message });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { status = "Error", message = ex.Message });
+            }
         }
 
         [HttpGet("child/{childId}")]
@@ -55,7 +67,16 @@ namespace Rafiq.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            var updatedVaccination = await _vaccinationService.ScheduleVaccinationAsync(id, dto);
+            VaccinationResponseDto? updatedVaccination;
+            try
+            {
+                updatedVaccination = await _vaccinationService.ScheduleVaccinationAsync(id, dto);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { status = "Error", message = ex.Message });
+            }
+
             if (updatedVaccination == null) return NotFound(new { status = "Error", message = "Vaccination not found." });
 
             return Ok(new { status = "Success", message = "Vaccination scheduled.", data = updatedVaccination });
