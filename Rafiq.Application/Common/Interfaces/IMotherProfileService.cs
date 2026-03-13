@@ -1,5 +1,6 @@
 using Rafiq.Application.DTOs.Users;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Rafiq.Application.Common.Interfaces
@@ -10,5 +11,6 @@ namespace Rafiq.Application.Common.Interfaces
         Task<BabyProfileResponseDto> CreateBabyProfileAsync(Guid motherId, CreateBabyProfileDto dto);
         Task<bool> EditProfileAsync(Guid motherId, EditMotherProfileDto dto);
         Task<bool> DeleteAccountAsync(Guid motherId);
+        Task<List<BabyProfileResponseDto>> GetMyChildrenAsync(Guid motherId);
     }
 }

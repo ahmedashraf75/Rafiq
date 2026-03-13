@@ -1,5 +1,6 @@
 using Rafiq.Domain.Entities.Medical;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Rafiq.Application.Common.Interfaces
@@ -8,5 +9,6 @@ namespace Rafiq.Application.Common.Interfaces
     {
         Task AddAsync(Child child);
         Task<Child?> GetByIdAsync(Guid childId);
+        Task<List<Child>> GetByMotherIdAsync(Guid motherProfileId);
     }
 }

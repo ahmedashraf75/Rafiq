@@ -480,3 +480,12 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+*.err
+*.json
+NuGet.Local.config
+
+bin/
+obj/
+.vs/
+.dotnet/

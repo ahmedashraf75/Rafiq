@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Domain.Entities.Medical;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Rafiq.Infrastructure.Persistence;
 using System.Threading.Tasks;
 
@@ -26,6 +28,14 @@ namespace Rafiq.Infrastructure.Repositories
         {
             return await _context.Children
                 .FirstOrDefaultAsync(c => c.Id == childId && !c.IsDeleted);
+        }
+
+        public async Task<List<Child>> GetByMotherIdAsync(Guid motherProfileId)
+        {
+            return await _context.Children
+                .Where(c => c.MotherProfileId == motherProfileId && !c.IsDeleted)
+                .OrderBy(c => c.DateOfBirth)
+                .ToListAsync();
         }
     }
 }

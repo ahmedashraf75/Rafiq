@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Users;
 using System;
+using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -31,6 +32,16 @@ namespace Rafiq.API.Controllers
                 if (profile != null) return profile.Id;
             }
             return Guid.Empty; 
+        }
+
+        [HttpGet("children")]
+        public async Task<IActionResult> GetMyChildren()
+        {
+            var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized();
+
+            var children = await _motherProfileService.GetMyChildrenAsync(motherId);
+            return Ok(new { status = "Success", data = children });
         }
 
         [HttpPost("baby")]

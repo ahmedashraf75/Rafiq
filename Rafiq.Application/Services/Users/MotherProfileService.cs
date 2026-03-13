@@ -4,6 +4,8 @@ using Rafiq.Application.DTOs.Users;
 using Rafiq.Domain.Entities.Medical;
 using Rafiq.Domain.Entities.Users;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Rafiq.Application.Services.Users
@@ -78,6 +80,21 @@ namespace Rafiq.Application.Services.Users
                 Weight = child.Weight,
                 Gender = child.Gender
             };
+        }
+
+        public async Task<List<BabyProfileResponseDto>> GetMyChildrenAsync(Guid motherId)
+        {
+            var children = await _childRepo.GetByMotherIdAsync(motherId);
+
+            return children.Select(child => new BabyProfileResponseDto
+            {
+                Id = child.Id,
+                Nickname = child.Nickname ?? "",
+                DateOfBirth = child.DateOfBirth,
+                Height = child.Height,
+                Weight = child.Weight,
+                Gender = child.Gender
+            }).ToList();
         }
 
         public async Task<bool> EditProfileAsync(Guid motherId, EditMotherProfileDto dto)

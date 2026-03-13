@@ -79,18 +79,22 @@ namespace Rafiq.Application.Services.Medical
             {
                 throw new ArgumentException("Measurement date cannot be before the child date of birth.");
             }
+            // Analyze weight and height using the growth analysis engine
+            // This will return percentiles, z-scores, and range status based on the growth standards
+            // z score means how many standard deviations a measurement is from the median of the reference population.
+            // Percentile indicates the percentage of the reference population that falls below a particular measurement.
+            //weightAssessment will analyze the weight for age metric based
+            //will return an assessment object that includes the percentile, z-score, and range status (e.g., underweight, healthy, overweight)
+            //based on the child's gender and age in months, and the weight measurement provided.
+            // these analysis done using the growth standards data that is provided by the IGrowthStandardsProvider,
+            // which contains the reference data for different
+            // growth metrics (weight-for-age, height-for-age) across different ages  and genders.
+            // The growth analysis engine uses this data to calculate the percentile and z-score for the given measurement,
+            // and determine the range status based on predefined thresholds.
 
-            var weightAssessment = _growthAnalysisEngine.AnalyzeMetric(
-                GrowthMetricType.WeightForAge,
-                child.Gender,
-                ageInMonths,
-                weightKg);
+            var weightAssessment = _growthAnalysisEngine.AnalyzeMetric(GrowthMetricType.WeightForAge,child.Gender,ageInMonths, weightKg);
 
-            var heightAssessment = _growthAnalysisEngine.AnalyzeMetric(
-                GrowthMetricType.HeightForAge,
-                child.Gender,
-                ageInMonths,
-                heightCm);
+            var heightAssessment = _growthAnalysisEngine.AnalyzeMetric(GrowthMetricType.HeightForAge,child.Gender,ageInMonths, heightCm);
 
             var overallStatus = DetermineOverallStatus(weightAssessment.RangeStatus, heightAssessment.RangeStatus);
 
