@@ -70,7 +70,8 @@ namespace Rafiq.Application.Services.Auth
                 FirstName = firstName,
                 LastName = lastName,
                 DateOfBirth = request.DateOfBirth,
-                IsActive = true,
+                IsActive = false, // User is inactive until email is verified
+                IsEmailVerified = false,
                 CreatedAt = DateTime.UtcNow
             };
             var result = await _userManager.CreateAsync(user, request.Password);
@@ -115,24 +116,26 @@ namespace Rafiq.Application.Services.Auth
                 await _fatherProfileRepository.CreateAsync(profile);
             }
 
-            var token = GenerateJwtToken(user, request.Role);
-            var refreshTokenString = GenerateRefreshToken();
+            // 3. Generate and Send OTP instead of returning JWT tokens
+            var otp = new Random().Next(1000, 9999).ToString();
+            
+            // Store in memory cache for 15 minutes (using a specific prefix for registration)
+            _memoryCache.Set($"REG_OTP_{request.Email}", otp, TimeSpan.FromMinutes(15));
+            
+            // Send OTP via Email
+            await _emailService.SendEmailAsync(
+                request.Email, 
+                "Verify Your Email - Rafiq", 
+                $"Welcome to Rafiq! Your email verification code is: {otp}. It is valid for 15 minutes."
+            );
 
-            var refreshToken = new RefreshToken
-            {
-                Token = refreshTokenString,
-                ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
-                ApplicationUserId = user.Id
-            };
-
-            await _refreshTokenRepository.AddAsync(refreshToken);
-
+            // Return success without JWT tokens. The mobile app must transition to the OTP screen.
             return new AuthResponseDto
             {
                 IsSuccess = true,
-                Message = "User registered successfully",
-                Token = token,
-                RefreshToken = refreshTokenString
+                Message = "User registered successfully. An OTP has been sent to your email.",
+                Token = string.Empty,
+                RefreshToken = string.Empty
             };
         }
 
@@ -150,6 +153,17 @@ namespace Rafiq.Application.Services.Auth
                     Message = "Invalid email or password"
                 };
             }
+
+            // Guard against unverified users logging in
+            if (!existingUser.IsActive || !existingUser.IsEmailVerified)
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "Please verify your email before logging in. If you need a new OTP, try registering again."
+                };
+            }
+
             // Check if the password is correct
             var isPasswordValid = await _userManager.CheckPasswordAsync(existingUser, request.Password);
             if (!isPasswordValid)
@@ -258,6 +272,60 @@ namespace Rafiq.Application.Services.Auth
 
 
 
+
+        public async Task<AuthResponseDto> VerifyRegistrationOtpAsync(VerifyRegistrationOtpDto request)
+        {
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null)
+            {
+                return new AuthResponseDto { IsSuccess = false, Message = "User not found." };
+            }
+
+            if (user.IsEmailVerified)
+            {
+                return new AuthResponseDto { IsSuccess = false, Message = "Email is already verified. You can log in." };
+            }
+
+            if (_memoryCache.TryGetValue($"REG_OTP_{request.Email}", out string? cachedOtp))
+            {
+                if (cachedOtp == request.OtpCode)
+                {
+                    // OTP is valid, activate the user
+                    user.IsEmailVerified = true;
+                    user.IsActive = true;
+                    await _userManager.UpdateAsync(user);
+
+                    // Remove the OTP from cache
+                    _memoryCache.Remove($"REG_OTP_{request.Email}");
+
+                    // Now generate the JWT and Refresh Token
+                    var userRoles = await _userManager.GetRolesAsync(user);
+                    var firstAndOnlyRole = userRoles.FirstOrDefault();
+
+                    var token = GenerateJwtToken(user, firstAndOnlyRole);
+                    var refreshTokenString = GenerateRefreshToken();
+
+                    var refreshToken = new RefreshToken
+                    {
+                        Token = refreshTokenString,
+                        ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
+                        ApplicationUserId = user.Id
+                    };
+
+                    await _refreshTokenRepository.AddAsync(refreshToken);
+
+                    return new AuthResponseDto
+                    {
+                        IsSuccess = true,
+                        Message = "Email verified successfully.",
+                        Token = token,
+                        RefreshToken = refreshTokenString
+                    };
+                }
+            }
+
+            return new AuthResponseDto { IsSuccess = false, Message = "Invalid or expired OTP code." };
+        }
 
         public async Task<AuthResponseDto> ChangePasswordAsync(Guid userId, ChangePasswordDto request)
         {

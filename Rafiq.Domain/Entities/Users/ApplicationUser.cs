@@ -17,6 +17,7 @@ namespace Rafiq.Domain.Entities.Users
 
         public DateTime? LastLoginAt { get; set; }
         public bool IsActive { get; set; }
+        public bool IsEmailVerified { get; set; } = false;
 
         // List of multiple active refresh tokens
         public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();

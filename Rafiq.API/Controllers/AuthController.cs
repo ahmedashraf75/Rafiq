@@ -86,6 +86,19 @@ namespace Rafiq.API.Controllers
             return Ok(new { status = "Success", message = "OTP verified successfully." });
         }
 
+        [HttpPost("verify-registration")]
+        public async Task<IActionResult> VerifyRegistration([FromBody] VerifyRegistrationOtpDto request)
+        {
+            var result = await _authService.VerifyRegistrationOtpAsync(request);
+            if (!result.IsSuccess)
+            {
+                // Return 400 Bad Request if OTP is invalid
+                return BadRequest(result);
+            }
+            // Return 200 OK with the Token
+            return Ok(result);
+        }
+
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto request)
         {

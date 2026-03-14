@@ -15,5 +15,6 @@ namespace Rafiq.Application.Common.Interfaces
         Task<bool> VerifyOtpAsync(VerifyOtpDto request);
         Task<bool> ResetPasswordAsync(ResetPasswordDto request);
         Task<bool> LogoutAsync(Guid userId);
+        Task<AuthResponseDto> VerifyRegistrationOtpAsync(VerifyRegistrationOtpDto request);
     }
 }

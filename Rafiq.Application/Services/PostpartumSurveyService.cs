@@ -115,7 +115,6 @@ namespace Rafiq.Application.Services
                 "• If you are worried about her safety, contact emergency services immediately.";
 
             // Send push notification to father's device (if he has a registered token)
-            fatherProfile.FcmDeviceToken = "slfkdjfasld";
             if (!string.IsNullOrEmpty(fatherProfile.FcmDeviceToken))
             {
                 await _notificationService.SendPushNotificationAsync(
