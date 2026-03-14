@@ -32,5 +32,19 @@ namespace Rafiq.Infrastructure.Repositories
             await _context.Set<FatherProfile>().AddAsync(fatherProfile);
             await _context.SaveChangesAsync();
         }
+
+        /// <summary>
+        /// Returns the father profile linked to the given mother profile, but ONLY if
+        /// the connection has been approved. Returns null if no approved link exists.
+        /// </summary>
+        public async Task<FatherProfile?> GetByLinkedMotherProfileIdAsync(Guid motherProfileId)
+        {
+            return await _context.Set<FatherProfile>()
+                .Include(f => f.User)           // needed to access UserId for in-app notification
+                .FirstOrDefaultAsync(f =>
+                    f.LinkedMotherProfileId == motherProfileId &&
+                    f.IsConnectionApproved);
+        }
     }
 }
+

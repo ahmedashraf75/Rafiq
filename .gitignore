@@ -485,6 +485,10 @@ $RECYCLE.BIN/
 *.json
 NuGet.Local.config
 
+# Firebase Admin SDK service account key — NEVER commit this to Git
+# It grants full admin access to your Firebase project
+Firebase/
+
 bin/
 obj/
 .vs/

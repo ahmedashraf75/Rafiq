@@ -1,11 +1,9 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Infrastructure.ExternalServices;
 using Rafiq.Infrastructure.FileStorage;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Rafiq.Infrastructure
 {
@@ -14,14 +12,18 @@ namespace Rafiq.Infrastructure
         //this method is an extension method to IServiceCollection
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
         {
-            //AddScoped: This means "Create a new one for each HTTP request."
+            // File storage
             services.AddScoped<IFileStorageService, LocalFileService>();
+
+            // Cry analysis (external HTTP service)
             services.AddHttpClient<ICryAnalysisService, CryAnalysisService>(client =>
             {
                 client.BaseAddress = new Uri("https://mohamedEhab.com");
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
+
             return services;
         }
     }
 }
+

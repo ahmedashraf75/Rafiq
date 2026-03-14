@@ -39,7 +39,8 @@ namespace Rafiq.Application.Services.Users
 
             fatherProfile.LinkedMotherProfileId = motherId;
             fatherProfile.PartnerEmail = fatherEmail;
-            
+            fatherProfile.IsConnectionApproved = true; 
+
             await _fatherProfileRepo.UpdateAsync(fatherProfile);
 
             return true;

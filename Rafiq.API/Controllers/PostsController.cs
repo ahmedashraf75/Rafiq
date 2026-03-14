@@ -29,7 +29,7 @@ namespace Rafiq.API.Controllers
                 var profile = await _motherProfileRepo.GetByUserIdAsync(parsedId);
                 if (profile != null) return profile.Id;
             }
-            return Guid.Parse("da81d8cf-24ab-4c03-a46c-f924340ff457"); // Testing fallback
+            return Guid.Empty;
         }
 
 
@@ -41,6 +41,7 @@ namespace Rafiq.API.Controllers
             if (pageNumber < 1) pageNumber = 1;
             if (pageSize < 1 || pageSize > 50) pageSize = 10;
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
 
             var posts = await _postService.GetFeedAsync(pageNumber, pageSize, type, motherId);
 
@@ -56,6 +57,7 @@ namespace Rafiq.API.Controllers
             if (pageNumber < 1) pageNumber = 1;
             if (pageSize < 1 || pageSize > 50) pageSize = 10;
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
 
             var posts = await _postService.GetSavedPostsAsync(motherId, pageNumber, pageSize);
             return Ok(new { status = "Success", page = pageNumber, size = pageSize, data = posts });
@@ -65,6 +67,7 @@ namespace Rafiq.API.Controllers
         public async Task<IActionResult> ToggleSave(Guid id)
         {
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
             await _postService.ToggleSaveAsync(id, motherId);
             return Ok(new { status = "Success", message = "Bookmark toggled successfully." });
         }
@@ -76,14 +79,16 @@ namespace Rafiq.API.Controllers
         public async Task<IActionResult> CreatePost([FromForm] CreatePostDto dto)
         {
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
             var newPost = await _postService.CreatePostAsync(dto, motherId);
             return Ok(new { status = "Success", message = "Post created.", data = newPost });
         }
 
         [HttpPost("create-experience")]
-        public async Task<IActionResult> CreateExperience([FromBody] CreateExperienceDto dto) // Note: FromBody is needed as experiences are textual JS objects in UI
+        public async Task<IActionResult> CreateExperience([FromBody] CreateExperienceDto dto)
         {
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
             var newExperience = await _postService.CreateExperienceAsync(dto, motherId);
             return Ok(new { status = "Success", message = "Experience created.", data = newExperience });
         }
@@ -96,6 +101,7 @@ namespace Rafiq.API.Controllers
         public async Task<IActionResult> ToggleLike(Guid id)
         {
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
             await _postService.ToggleLikeAsync(id, motherId);
             return Ok(new { status = "Success", message = "Like toggled successfully." });
         }
@@ -104,6 +110,7 @@ namespace Rafiq.API.Controllers
         public async Task<IActionResult> ToggleCommentLike(Guid id)
         {
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
             await _postService.ToggleCommentLikeAsync(id, motherId);
             return Ok(new { status = "Success", message = "Comment like toggled successfully." });
         }
@@ -121,6 +128,7 @@ namespace Rafiq.API.Controllers
             if (pageNumber < 1) pageNumber = 1;
             if (pageSize < 1 || pageSize > 100) pageSize = 20;
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
 
             var comments = await _postService.GetPostCommentsAsync(id, pageNumber, pageSize, motherId);
             return Ok(new { status = "Success", data = comments });
@@ -130,6 +138,7 @@ namespace Rafiq.API.Controllers
         public async Task<IActionResult> AddComment(Guid id, [FromBody] CreateCommentDto dto)
         {
             var motherId = await GetMotherIdAsync();
+            if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
             var comment = await _postService.CreateCommentAsync(id, dto, motherId);
             return Ok(new { status = "Success", message = "Comment added successfully.", data = comment });
         }

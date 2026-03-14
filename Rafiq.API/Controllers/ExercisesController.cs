@@ -10,7 +10,7 @@ namespace Rafiq.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    // [Authorize] // Uncomment this if you want only logged-in users to view/create exercises. Leaving open for easy Postman testing for now.
+    [Authorize]
     public class ExercisesController : ControllerBase
     {
         private readonly IExerciseService _exerciseService;

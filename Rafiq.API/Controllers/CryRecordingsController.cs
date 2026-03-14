@@ -1,18 +1,23 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Domain.Entities.Medical;
-using Rafiq.Domain.Entities.Users;
 using Rafiq.Infrastructure.Persistence;
+using System;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace Rafiq.API.Controllers
 {
-    [ApiController] // <--- ADD THIS: Tells the server this is an API
-    [Route("api/[controller]")] // <--- ADD THIS: Sets the URL to /api/cryrecordings
-    public class CryRecordingsController : Controller
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class CryRecordingsController : ControllerBase
     {
         private readonly IFileStorageService _fileStorage;
         private readonly ICryAnalysisService _cryAnalyzer;
         private readonly ApplicationDbContext _context;
+
         public CryRecordingsController(
             IFileStorageService fileStorage,
             ICryAnalysisService cryAnalyzer,
@@ -23,16 +28,27 @@ namespace Rafiq.API.Controllers
             _context = context;
         }
 
-        [HttpPost("analyze")] //✅ Done 
+        /// <summary>
+        /// Resolves the ApplicationUser.Id for the currently logged-in user from the JWT token.
+        /// Returns Guid.Empty if the token is missing or invalid.
+        /// </summary>
+        private Guid GetCurrentUserId()
+        {
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return Guid.TryParse(userIdString, out Guid parsed) ? parsed : Guid.Empty;
+        }
+
+        [HttpPost("analyze")]
         public async Task<IActionResult> AnalyzeCry(IFormFile file, [FromForm] Guid childId)
         {
-            Guid userId = Guid.Parse("c7d3b48a-6a5b-4d63-b201-40545608ef52"); // Temporary 
+            var userId = GetCurrentUserId();
+            if (userId == Guid.Empty)
+                return Unauthorized(new { status = "Error", message = "Invalid or missing authentication token." });
 
-
-            // now i will save the file to storage and get the URL 
+            // Save the audio file and get the stored path
             var savedPath = await _fileStorage.SaveFileAsync(file, "cries");
 
-            // then i will analyze the audio using the cry analyzer service
+            // Analyze the audio using the AI cry analysis service
             var result = await _cryAnalyzer.AnalyzeAudioAsync(savedPath);
 
             var recording = new CryRecording
@@ -47,7 +63,7 @@ namespace Rafiq.API.Controllers
 
             _context.CryRecordings.Add(recording);
             await _context.SaveChangesAsync();
-            
+
             return Ok(new
             {
                 status = "Success",

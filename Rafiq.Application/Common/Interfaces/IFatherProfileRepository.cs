@@ -9,5 +9,11 @@ namespace Rafiq.Application.Common.Interfaces
         Task<FatherProfile?> GetByUserIdAsync(Guid userId);
         Task UpdateAsync(FatherProfile fatherProfile);
         Task CreateAsync(FatherProfile fatherProfile);
+
+        /// <summary>
+        /// Finds the approved, linked father profile for a given mother profile.
+        /// Returns null if no approved link exists.
+        /// </summary>
+        Task<FatherProfile?> GetByLinkedMotherProfileIdAsync(Guid motherProfileId);
     }
 }

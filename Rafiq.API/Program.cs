@@ -15,10 +15,10 @@ using Rafiq.Application.Settings;
 using Rafiq.Application.Validators.Medical;
 using Rafiq.Domain.Entities.Users;
 using Rafiq.Infrastructure;
+using Rafiq.Infrastructure.ExternalServices;
 using Rafiq.Infrastructure.Persistence;
 using Rafiq.Infrastructure.Repositories;
 using Rafiq.Application.Services.Foods;
-using Rafiq.Infrastructure.ExternalServices;
 using System.Text;
 
 
@@ -92,6 +92,8 @@ builder.Services.AddScoped<IGrowthTrackingService, GrowthTrackingService>();
 builder.Services.AddScoped<IMotherProfileService, MotherProfileService>();
 builder.Services.AddScoped<IFatherProfileRepository, FatherProfileRepository>();
 builder.Services.AddScoped<IChildRepository, ChildRepository>();
+// Firebase Cloud Messaging — Singleton because FirebaseApp must only be initialised once per app lifetime
+builder.Services.AddSingleton<INotificationService, FcmNotificationService>();
 builder.Services.AddScoped<IFoodRepository, FoodRepository>();
 builder.Services.AddScoped<IFoodService, FoodService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
@@ -104,7 +106,7 @@ builder.Services.AddMemoryCache();
 // in simple terms, it ensures that the application can authenticate users using JWT tokens by
 // validating the token's issuer, audience, lifetime, and signing key based on the provided settings.
 var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>();
-var key = Encoding.ASCII.GetBytes(jwtSettings.Key);
+var key = Encoding.ASCII.GetBytes(jwtSettings!.Key);
 
 var validationParameter = new TokenValidationParameters
 {

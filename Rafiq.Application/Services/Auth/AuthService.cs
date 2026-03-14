@@ -88,19 +88,20 @@ namespace Rafiq.Application.Services.Auth
             await _userManager.AddToRoleAsync(user, request.Role);
 
             // 2. Create MotherProfile or FatherProfile if role matches
-            if (request.Role == "Mother Profile" && request.CurrentPregnancyWeek.HasValue)
+            if (request.Role == "Mother Profile")
             {
-                // To convert current pregnancy week to a due date (assuming 40 weeks total):
-                // Weeks remaining = 40 - current week.
-                int weeksRemaining = 40 - request.CurrentPregnancyWeek.Value;
-                DateTime dueDate = DateTime.UtcNow.AddDays(weeksRemaining * 7);
-
                 var profile = new MotherProfile
                 {
                     UserId = user.Id,
-                    IsPregnant = true,
-                    PregnancyDueDate = dueDate
+                    IsPregnant = request.CurrentPregnancyWeek.HasValue
                 };
+
+                // If she is pregnant, calculate the due date
+                if (request.CurrentPregnancyWeek.HasValue)
+                {
+                    int weeksRemaining = 40 - request.CurrentPregnancyWeek.Value;
+                    profile.PregnancyDueDate = DateTime.UtcNow.AddDays(weeksRemaining * 7);
+                }
                 
                 await _motherProfileRepository.CreateAsync(profile);
             }

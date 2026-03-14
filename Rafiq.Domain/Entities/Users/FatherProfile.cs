@@ -14,6 +14,9 @@ namespace Rafiq.Domain.Entities.Users
         public bool IsConnectionApproved { get; set; }
 
         public Guid? LinkedMotherProfileId { get; set; }
-        public MotherProfile? LinkedMotherProfile { get; set; } 
+        public MotherProfile? LinkedMotherProfile { get; set; }
+
+        // FCM token for push notifications — updated by the mobile app on login/startup
+        public string? FcmDeviceToken { get; set; }
     }
 }
