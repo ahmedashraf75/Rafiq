@@ -23,6 +23,10 @@ using System.Text;
 
 
 var builder = WebApplication.CreateBuilder(args);
+var jwtSettings = ResolveJwtSettings(builder.Configuration);
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<
     SubmitPostpartumSurveyDtoValidator>();
@@ -58,7 +62,14 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 
 
-builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+builder.Services.Configure<JwtSettings>(options =>
+{
+    options.Key = jwtSettings.Key;
+    options.Issuer = jwtSettings.Issuer;
+    options.Audience = jwtSettings.Audience;
+    options.DurationInMinutes = jwtSettings.DurationInMinutes;
+    options.RefreshTokenExpirationDays = jwtSettings.RefreshTokenExpirationDays;
+});
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
     
@@ -105,8 +116,7 @@ builder.Services.AddMemoryCache();
 //and adds JWT bearer authentication to the service collection.
 // in simple terms, it ensures that the application can authenticate users using JWT tokens by
 // validating the token's issuer, audience, lifetime, and signing key based on the provided settings.
-var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>();
-var key = Encoding.ASCII.GetBytes(jwtSettings!.Key);
+var key = Encoding.ASCII.GetBytes(jwtSettings.Key);
 
 var validationParameter = new TokenValidationParameters
 {
@@ -131,6 +141,7 @@ builder.Services.AddAuthentication(options =>
 /************************************************************************************************/
 
 var app = builder.Build();
+await ApplicationDbSeeder.InitializeAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -147,3 +158,33 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static JwtSettings ResolveJwtSettings(IConfiguration configuration)
+{
+    var settings = new JwtSettings();
+    configuration.GetSection("Jwt").Bind(settings);
+
+    settings.Key = string.IsNullOrWhiteSpace(settings.Key)
+        ? "ThisIsAVerySecureSuperSecretKeyForRafiqProject123!@#"
+        : settings.Key;
+
+    settings.Issuer = string.IsNullOrWhiteSpace(settings.Issuer)
+        ? "RafiqAPI"
+        : settings.Issuer;
+
+    settings.Audience = string.IsNullOrWhiteSpace(settings.Audience)
+        ? "RafiqApp"
+        : settings.Audience;
+
+    if (settings.DurationInMinutes <= 0)
+    {
+        settings.DurationInMinutes = 60;
+    }
+
+    if (settings.RefreshTokenExpirationDays <= 0)
+    {
+        settings.RefreshTokenExpirationDays = 7;
+    }
+
+    return settings;
+}

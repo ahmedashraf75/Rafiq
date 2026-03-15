@@ -481,8 +481,32 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+#
+# Local scratch/debug artifacts (do not push)
+#
 *.err
-*.json
+api_run.log
+mock_ai.log
+build_diag.log
+build_new_feature_diag.log
+build_release_diag.log
+build_try.log
+restore.log
+
+#
+# Local test/output artifacts (do not push)
+#
+endpoint_fix_verification.json
+growth_endpoint_test_results_realdb.json
+growth_test_results.json
+
+#
+# Temporary local folders (do not push)
+#
+.tmp_*/
+.tmp_video/
+.tmp_build_api/
+
 NuGet.Local.config
 
 # Firebase Admin SDK service account key — NEVER commit this to Git

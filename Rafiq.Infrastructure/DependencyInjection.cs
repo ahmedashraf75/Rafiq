@@ -24,6 +24,15 @@ namespace Rafiq.Infrastructure
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
 
+            // Delivery prediction (external HTTP service)
+            var deliveryPredictionBaseUrl = configuration["ExternalServices:DeliveryPrediction:BaseUrl"] ?? "https://localhost";
+
+            services.AddHttpClient<IDeliveryPredictionService, DeliveryPredictionService>(client =>
+            {
+                client.BaseAddress = new Uri(deliveryPredictionBaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+
             return services;
         }
     }
