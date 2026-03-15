@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Domain.Entities.Medical;
 using Rafiq.Infrastructure.Persistence;
 using System;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -14,24 +17,31 @@ namespace Rafiq.API.Controllers
     [Authorize]
     public class CryRecordingsController : ControllerBase
     {
-        private readonly IFileStorageService _fileStorage;
+        private static readonly string[] AllowedAudioContentTypes =
+        {
+            "audio/wav",
+            "audio/x-wav",
+            "audio/mpeg",
+            "audio/mp3",
+            "audio/mp4",
+            "audio/webm",
+            "audio/ogg",
+            "application/octet-stream"
+        };
+
+        private const long MaxAudioFileSizeBytes = 15 * 1024 * 1024;
+
         private readonly ICryAnalysisService _cryAnalyzer;
         private readonly ApplicationDbContext _context;
 
         public CryRecordingsController(
-            IFileStorageService fileStorage,
             ICryAnalysisService cryAnalyzer,
             ApplicationDbContext context)
         {
-            _fileStorage = fileStorage;
             _cryAnalyzer = cryAnalyzer;
             _context = context;
         }
 
-        /// <summary>
-        /// Resolves the ApplicationUser.Id for the currently logged-in user from the JWT token.
-        /// Returns Guid.Empty if the token is missing or invalid.
-        /// </summary>
         private Guid GetCurrentUserId()
         {
             var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -39,37 +49,80 @@ namespace Rafiq.API.Controllers
         }
 
         [HttpPost("analyze")]
-        public async Task<IActionResult> AnalyzeCry(IFormFile file, [FromForm] Guid childId)
+        public async Task<IActionResult> AnalyzeCry([FromForm] IFormFile file, [FromForm] Guid childId)
         {
             var userId = GetCurrentUserId();
             if (userId == Guid.Empty)
+            {
                 return Unauthorized(new { status = "Error", message = "Invalid or missing authentication token." });
+            }
 
-            // Save the audio file and get the stored path
-            var savedPath = await _fileStorage.SaveFileAsync(file, "cries");
+            if (childId == Guid.Empty)
+            {
+                return BadRequest(new { status = "Error", message = "ChildId is required." });
+            }
 
-            // Analyze the audio using the AI cry analysis service
-            var result = await _cryAnalyzer.AnalyzeAudioAsync(savedPath);
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest(new { status = "Error", message = "Audio file is required." });
+            }
+
+            if (file.Length > MaxAudioFileSizeBytes)
+            {
+                return BadRequest(new
+                {
+                    status = "Error",
+                    message = $"Audio file size must be less than {MaxAudioFileSizeBytes / (1024 * 1024)} MB."
+                });
+            }
+
+            if (!AllowedAudioContentTypes.Contains(file.ContentType, StringComparer.OrdinalIgnoreCase))
+            {
+                return BadRequest(new { status = "Error", message = "Unsupported audio content type." });
+            }
+
+            var childExists = await _context.Children
+                .AnyAsync(c => c.Id == childId, HttpContext.RequestAborted);
+
+            if (!childExists)
+            {
+                return NotFound(new { status = "Error", message = "Child not found." });
+            }
+
+            await using var audioStream = file.OpenReadStream();
+
+            var result = await _cryAnalyzer.AnalyzeAudioAsync(
+                audioStream,
+                file.FileName,
+                file.ContentType,
+                HttpContext.RequestAborted);
 
             var recording = new CryRecording
             {
-                AudioUrl = savedPath,
-                AnalysisResult = $"{result.Reason} ({result.Confidence * 100:0}%)",
+                AudioUrl = null,
+                OriginalFileName = file.FileName,
+                ContentType = file.ContentType,
+                FileSizeBytes = file.Length,
+                AnalysisResult = $"{result}",
                 UploadedAt = DateTime.UtcNow,
                 UploadedById = userId,
                 ChildID = childId,
                 Note = "Analyzed by AI"
             };
 
-            _context.CryRecordings.Add(recording);
-            await _context.SaveChangesAsync();
+            await _context.CryRecordings.AddAsync(recording, HttpContext.RequestAborted);
+            await _context.SaveChangesAsync(HttpContext.RequestAborted);
 
             return Ok(new
             {
                 status = "Success",
-                reason = result.Reason.ToString(),
-                confidence = result.Confidence,
-                audioUrl = savedPath,
+                reason = result,
+                metadata = new
+                {
+                    fileName = recording.OriginalFileName,
+                    contentType = recording.ContentType,
+                    fileSizeBytes = recording.FileSizeBytes
+                },
                 recordingId = recording.Id
             });
         }

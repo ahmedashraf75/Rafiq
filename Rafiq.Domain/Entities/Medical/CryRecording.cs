@@ -1,14 +1,15 @@
 using Rafiq.Domain.Entities.Common;
 using Rafiq.Domain.Entities.Users;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Rafiq.Domain.Entities.Medical
 {
     public class CryRecording : BaseEntity
     {
-        public string AudioUrl { get; set; } = string.Empty;
+        public string? AudioUrl { get; set; }
+        public string OriginalFileName { get; set; } = string.Empty;
+        public string? ContentType { get; set; }
+        public long FileSizeBytes { get; set; }
         public string AnalysisResult { get; set; } = string.Empty ;
         public string? Note { get; set; }
         public DateTime UploadedAt { get; set; }

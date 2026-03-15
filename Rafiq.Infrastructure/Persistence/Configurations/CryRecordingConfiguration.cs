@@ -1,9 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Rafiq.Domain.Entities.Medical;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Rafiq.Infrastructure.Persistence.Configurations
 {
@@ -11,6 +8,16 @@ namespace Rafiq.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<CryRecording> builder)
         {
+            builder.Property(cr => cr.AudioUrl)
+                   .IsRequired(false);
+
+            builder.Property(cr => cr.OriginalFileName)
+                   .HasMaxLength(260)
+                   .IsRequired();
+
+            builder.Property(cr => cr.ContentType)
+                   .HasMaxLength(128);
+
             builder.HasOne(cr => cr.UploadedBy)
                    .WithMany()
                    .HasForeignKey(cr => cr.UploadedById)

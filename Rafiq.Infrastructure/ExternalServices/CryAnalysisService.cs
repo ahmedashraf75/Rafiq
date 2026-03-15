@@ -1,79 +1,88 @@
-﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Logging;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Domain.Enums;
-using System;
-using System.Collections.Generic;
+using System.IO;
 using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Rafiq.Infrastructure.ExternalServices
 {
     public class CryAnalysisService : ICryAnalysisService
     {
         private readonly HttpClient _httpClient;
-        private readonly IWebHostEnvironment _env;
+        private readonly ILogger<CryAnalysisService> _logger;
 
-        public CryAnalysisService(HttpClient httpClient, IWebHostEnvironment env)
+        public CryAnalysisService(HttpClient httpClient, ILogger<CryAnalysisService> logger)
         {
             _httpClient = httpClient;
-            _env = env;
+            _logger = logger;
         }
-        public async Task<CryAnalysisResult> AnalyzeAudioAsync(string relativeFilePath)
-        {
-            //relativeFilePath is something like "uploads/Ahmed.wav"
-            var fullPath = Path.Combine(_env.ContentRootPath, relativeFilePath);
 
-            if (!File.Exists(fullPath))
-                return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 0 };
+        public async Task<string> AnalyzeAudioAsync(
+            Stream audioStream,
+            string fileName,
+            string? contentType,
+            CancellationToken cancellationToken = default)
+        {
+            if (audioStream == null || !audioStream.CanRead)
+            {
+                return "Unknown";
+            }
+
+            if (audioStream.CanSeek)
+            {
+                audioStream.Position = 0;
+            }
+
             try
             {
                 using var form = new MultipartFormDataContent();
-                //I pick up the baby's actual audio file from the MomCare server's hard drive.
-                //The fileStream does this physical lifting.
-                using var fileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
-                //The streamContent acts as this bag so the file can travel safely.
-                using var streamContent = new StreamContent(fileStream);
+                using var streamContent = new StreamContent(audioStream);
 
+                streamContent.Headers.ContentType = new MediaTypeHeaderValue(
+                    string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType);
 
-                //I tell the AI server that my file is a sound recording.
-                streamContent.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
-                form.Add(streamContent, "file" ,"audio.wav");
+                var safeFileName = string.IsNullOrWhiteSpace(fileName) ? "audio.wav" : fileName;
+                form.Add(streamContent, "file", safeFileName);
 
-                var response = await _httpClient.PostAsync("/analyze", form);
-
+                using var response = await _httpClient.PostAsync("/analyze", form, cancellationToken);
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 0 };
+                    _logger.LogWarning("Cry analysis API returned non-success status code: {StatusCode}", response.StatusCode);
+                    return "UnKnown";
                 }
 
-                var json = await response.Content.ReadAsStringAsync();
+                await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
 
-                var apiResponse = JsonSerializer.Deserialize<AiFriendResponse>
-                    (json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                var apiResponse = await JsonSerializer.DeserializeAsync<AiFriendResponse>(
+                    responseStream,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true },
+                    cancellationToken);
 
+                var label = apiResponse?.Label?.Trim().ToLowerInvariant();
 
-                switch(apiResponse?.Label)
+                if (string.IsNullOrWhiteSpace(label))
                 {
-                    case "hungry":
-                        return new CryAnalysisResult { Reason = CryReason.Hungry, Confidence = apiResponse.Score };
-                    case "tired":
-                        return new CryAnalysisResult { Reason = CryReason.Tired, Confidence = apiResponse.Score };
-                    case "sleep":
-                        return new CryAnalysisResult { Reason = CryReason.Sleep, Confidence = apiResponse.Score };
-                    default:
-                        return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 0 };
+                    _logger.LogWarning("Cry analysis API returned empty or whitespace label.");
+                    return "UnKnown";
                 }
-
-               
+                return label;
             }
-            catch (Exception)
+            catch (OperationCanceledException)
             {
-                return new CryAnalysisResult { Reason = CryReason.Unknown, Confidence = 100 };
+                throw;
             }
-
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to analyze cry audio stream.");
+                return "UnKnown";
+            }
         }
-        private class AiFriendResponse
+
+     
+        private sealed class AiFriendResponse
         {
             public string? Label { get; set; }
             public double Score { get; set; }

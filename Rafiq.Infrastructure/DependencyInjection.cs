@@ -16,9 +16,11 @@ namespace Rafiq.Infrastructure
             services.AddScoped<IFileStorageService, LocalFileService>();
 
             // Cry analysis (external HTTP service)
+            var cryAnalysisBaseUrl = configuration["ExternalServices:CryAnalysis:BaseUrl"] ?? "https://mohamedEhab.com";
+
             services.AddHttpClient<ICryAnalysisService, CryAnalysisService>(client =>
             {
-                client.BaseAddress = new Uri("https://mohamedEhab.com");
+                client.BaseAddress = new Uri(cryAnalysisBaseUrl);
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
 
