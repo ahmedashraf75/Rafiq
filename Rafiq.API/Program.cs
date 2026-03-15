@@ -143,6 +143,53 @@ builder.Services.AddAuthentication(options =>
 var app = builder.Build();
 await ApplicationDbSeeder.InitializeAsync(app.Services);
 
+
+using (var scope = app.Services.CreateScope())
+{
+    var body = @"
+<html>
+<body style='font-family:Arial; background-color:#f4f4f4; padding:20px;'>
+    <div style='background:#ffffff; padding:25px; border-radius:10px; text-align:center;'>
+        <h2 style='color:#333333; font-size:26px; font-weight:bold;'>
+            وصلتو لفين في الاسكريبت؟
+        </h2>
+
+        <p style='font-size:20px; font-weight:bold; color:#d9534f;'>
+            ضروري تكونوا حافظين و واثقين
+        </p>
+
+        <p style='font-size:16px; color:#555;'>
+            لو في أي مشكلة بلغوني فوراً.
+            البروفه بكره قبل الفطار وكمان هنعمل واحده او اتنين بعده لحد مانزهق
+        </p>
+    </div>
+</body>
+</html>
+";
+    var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
+    for(int i = 0; i < 8; i++)
+    {
+        List<string> Emails = new List<string>
+        {
+            "7azemibrahim@gmail.com",
+            "ahmeedreeda11@gmail.com",
+            "myrnanader4@gmail.com",
+            "ahmed9924as@gmail.com",
+            "mohamedayman5576@gmail.com",
+            "hatmbdalnby535@gmail.com",
+            "Ahmedbahgat223@gmail.com",
+            "ehabm7886@gmail.com",
+            "mennamohammed.6102@gmail.com"
+        };
+        await emailService.SendEmailAsync(Emails[i],"The best team in college, remember the first meeting?",body);
+    }
+    
+}
+
+
+
+
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -158,6 +205,8 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+
 
 static JwtSettings ResolveJwtSettings(IConfiguration configuration)
 {

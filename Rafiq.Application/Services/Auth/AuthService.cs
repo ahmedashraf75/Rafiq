@@ -128,6 +128,7 @@ namespace Rafiq.Application.Services.Auth
                 "Verify Your Email - Rafiq", 
                 $"Welcome to Rafiq! Your email verification code is: {otp}. It is valid for 15 minutes."
             );
+            
 
             // Return success without JWT tokens. The mobile app must transition to the OTP screen.
             return new AuthResponseDto
