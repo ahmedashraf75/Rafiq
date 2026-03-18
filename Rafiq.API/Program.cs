@@ -150,8 +150,8 @@ var app = builder.Build();
 await ApplicationDbSeeder.SeedRolesAsync(app.Services);
 
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+var enableSwagger = builder.Configuration.GetValue<bool>("Swagger:Enabled");
+if (enableSwagger)
 {
     app.UseSwagger();
     app.UseSwaggerUI();
