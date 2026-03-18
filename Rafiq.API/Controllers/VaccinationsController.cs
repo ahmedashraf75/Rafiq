@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rafiq.Application.Common.Authorization;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Medical;
 using System;
@@ -20,6 +21,7 @@ namespace Rafiq.API.Controllers
             _vaccinationService = vaccinationService;
         }
 
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         [HttpPost]
         public async Task<IActionResult> CreateVaccination([FromBody] CreateVaccinationDto dto)
         {

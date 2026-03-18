@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Rafiq.Application.Common.Authorization;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Auth;
 using Rafiq.Application.Settings;
@@ -49,6 +50,24 @@ namespace Rafiq.Application.Services.Auth
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
         {
+            if (!TryResolveProfileType(request, out var profileType, out var normalizedRole))
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "Invalid profile type. Allowed values are MotherProfile or FatherProfile."
+                };
+            }
+
+            if (!await _roleManager.RoleExistsAsync(normalizedRole))
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = $"Role '{normalizedRole}' is not configured. Please contact support."
+                };
+            }
+
             var userExists = await _userManager.FindByEmailAsync(request.Email);
             if (userExists != null)
             {
@@ -81,39 +100,57 @@ namespace Rafiq.Application.Services.Auth
                 return new AuthResponseDto { IsSuccess = false, Message = $"User creation failed: {errors}" };
             }
 
-            // 1. Assign Role First
-            if (!await _roleManager.RoleExistsAsync(request.Role))
+            // 1. Assign role based on validated profile type (no dynamic role creation).
+            var addRoleResult = await _userManager.AddToRoleAsync(user, normalizedRole);
+            if (!addRoleResult.Succeeded)
             {
-                await _roleManager.CreateAsync(new IdentityRole<Guid>(request.Role));
+                await _userManager.DeleteAsync(user);
+                var roleErrors = string.Join(", ", addRoleResult.Errors.Select(e => e.Description));
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = $"Failed to assign role: {roleErrors}"
+                };
             }
-            await _userManager.AddToRoleAsync(user, request.Role);
 
             // 2. Create MotherProfile or FatherProfile if role matches
-            if (request.Role == "Mother Profile")
+            try
             {
-                var profile = new MotherProfile
+                if (profileType == RoleNames.MotherProfile)
                 {
-                    UserId = user.Id,
-                    IsPregnant = request.CurrentPregnancyWeek.HasValue
-                };
+                    var profile = new MotherProfile
+                    {
+                        UserId = user.Id,
+                        IsPregnant = request.CurrentPregnancyWeek.HasValue
+                    };
 
-                // If she is pregnant, calculate the due date
-                if (request.CurrentPregnancyWeek.HasValue)
-                {
-                    int weeksRemaining = 40 - request.CurrentPregnancyWeek.Value;
-                    profile.PregnancyDueDate = DateTime.UtcNow.AddDays(weeksRemaining * 7);
+                    // If she is pregnant, calculate the due date
+                    if (request.CurrentPregnancyWeek.HasValue)
+                    {
+                        int weeksRemaining = 40 - request.CurrentPregnancyWeek.Value;
+                        profile.PregnancyDueDate = DateTime.UtcNow.AddDays(weeksRemaining * 7);
+                    }
+
+                    await _motherProfileRepository.CreateAsync(profile);
                 }
-                
-                await _motherProfileRepository.CreateAsync(profile);
-            }
-            else if (request.Role == "Father Profile")
-            {
-                var profile = new FatherProfile
+                else if (profileType == RoleNames.FatherProfile)
                 {
-                    UserId = user.Id
+                    var profile = new FatherProfile
+                    {
+                        UserId = user.Id
+                    };
+
+                    await _fatherProfileRepository.CreateAsync(profile);
+                }
+            }
+            catch
+            {
+                await _userManager.DeleteAsync(user);
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "Failed to create profile for this account."
                 };
-                
-                await _fatherProfileRepository.CreateAsync(profile);
             }
 
             // 3. Generate and Send OTP instead of returning JWT tokens
@@ -177,10 +214,8 @@ namespace Rafiq.Application.Services.Auth
             }
             // Generate JWT token
             var userRoles = await _userManager.GetRolesAsync(existingUser);
-            var firstAndOnlyRole = userRoles.FirstOrDefault();
-
             // Generate JWT token and refresh token
-            var token = GenerateJwtToken(existingUser, firstAndOnlyRole);
+            var token = GenerateJwtToken(existingUser, userRoles);
             var refreshTokenString = GenerateRefreshToken();
 
             var refreshToken = new RefreshToken
@@ -246,9 +281,7 @@ namespace Rafiq.Application.Services.Auth
             await _refreshTokenRepository.UpdateAsync(existingToken);
 
             var userRoles = await _userManager.GetRolesAsync(user);
-            var firstAndOnlyRole = userRoles.FirstOrDefault();
-
-            var newJwtToken = GenerateJwtToken(user, firstAndOnlyRole);
+            var newJwtToken = GenerateJwtToken(user, userRoles);
             var newRefreshTokenString = GenerateRefreshToken();
 
             var newRefreshToken = new RefreshToken
@@ -301,9 +334,7 @@ namespace Rafiq.Application.Services.Auth
 
                     // Now generate the JWT and Refresh Token
                     var userRoles = await _userManager.GetRolesAsync(user);
-                    var firstAndOnlyRole = userRoles.FirstOrDefault();
-
-                    var token = GenerateJwtToken(user, firstAndOnlyRole);
+                    var token = GenerateJwtToken(user, userRoles);
                     var refreshTokenString = GenerateRefreshToken();
 
                     var refreshToken = new RefreshToken
@@ -416,7 +447,64 @@ namespace Rafiq.Application.Services.Auth
             return true;
         }
 
-        private string GenerateJwtToken(ApplicationUser user, string? role)
+        public async Task<AuthResponseDto> MakeAdminAsync(MakeAdminRequestDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "Target email is required."
+                };
+            }
+
+            if (!await _roleManager.RoleExistsAsync(RoleNames.Admin))
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "Admin role is not configured."
+                };
+            }
+
+            var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+            if (user == null)
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = "User not found."
+                };
+            }
+
+            if (await _userManager.IsInRoleAsync(user, RoleNames.Admin))
+            {
+                return new AuthResponseDto
+                {
+                    IsSuccess = true,
+                    Message = "User is already an admin."
+                };
+            }
+
+            var addResult = await _userManager.AddToRoleAsync(user, RoleNames.Admin);
+            if (!addResult.Succeeded)
+            {
+                var errors = string.Join(", ", addResult.Errors.Select(e => e.Description));
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = $"Failed to assign Admin role: {errors}"
+                };
+            }
+
+            return new AuthResponseDto
+            {
+                IsSuccess = true,
+                Message = "Admin role assigned successfully."
+            };
+        }
+
+        private string GenerateJwtToken(ApplicationUser user, IEnumerable<string> roles)
         {
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
@@ -428,7 +516,7 @@ namespace Rafiq.Application.Services.Auth
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
             
-            if (!string.IsNullOrEmpty(role))
+            foreach (var role in roles.Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 claims.Add(new Claim(ClaimTypes.Role, role));
             }
@@ -443,6 +531,31 @@ namespace Rafiq.Application.Services.Auth
             );
 
             return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        private static bool TryResolveProfileType(RegisterRequestDto request, out string profileType, out string roleName)
+        {
+            var rawValue = string.IsNullOrWhiteSpace(request.ProfileType) ? request.Role : request.ProfileType;
+
+            var normalized = rawValue?.Replace(" ", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+
+            if (string.Equals(normalized, RoleNames.MotherProfile, StringComparison.OrdinalIgnoreCase))
+            {
+                profileType = RoleNames.MotherProfile;
+                roleName = RoleNames.MotherProfile;
+                return true;
+            }
+
+            if (string.Equals(normalized, RoleNames.FatherProfile, StringComparison.OrdinalIgnoreCase))
+            {
+                profileType = RoleNames.FatherProfile;
+                roleName = RoleNames.FatherProfile;
+                return true;
+            }
+
+            profileType = string.Empty;
+            roleName = string.Empty;
+            return false;
         }
 
 
@@ -489,12 +602,17 @@ namespace Rafiq.Application.Services.Auth
                 return principal;
 
             }
-            catch (Exception ex) when (ex is SecurityTokenException or ArgumentException)
+            catch (SecurityTokenException)
             {
 
                 return null;
             }
-            catch (Exception ex)
+            catch (ArgumentException)
+            {
+
+                return null;
+            }
+            catch (Exception)
             {
 
                 return null;

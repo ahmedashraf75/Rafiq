@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rafiq.Application.Common.Authorization;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Foods;
 using Rafiq.Domain.Enums;
@@ -38,6 +39,7 @@ namespace Rafiq.API.Controllers
             return BadRequest(new { status = "Error", message = "Invalid food category." });
         }
 
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         [HttpPost]
         public async Task<IActionResult> CreateFood([FromBody] FoodDto foodDto)
         {

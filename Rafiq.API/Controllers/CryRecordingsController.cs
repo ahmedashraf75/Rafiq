@@ -49,7 +49,7 @@ namespace Rafiq.API.Controllers
         }
 
         [HttpPost("analyze")]
-        public async Task<IActionResult> AnalyzeCry([FromForm] IFormFile file, [FromForm] Guid childId)
+        public async Task<IActionResult> AnalyzeCry(IFormFile file, [FromForm] Guid childId)
         {
             var userId = GetCurrentUserId();
             if (userId == Guid.Empty)

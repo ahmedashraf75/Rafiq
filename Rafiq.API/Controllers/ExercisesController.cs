@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rafiq.Application.Common.Authorization;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Medical;
 using Rafiq.Domain.Enums;
@@ -20,6 +21,7 @@ namespace Rafiq.API.Controllers
             _exerciseService = exerciseService;
         }
 
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         [HttpPost]
         public async Task<IActionResult> CreateExercise([FromForm] CreateExerciseDto dto)
         {

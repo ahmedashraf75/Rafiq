@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Domain.Entities.Community;
 using Rafiq.Domain.Enums;
@@ -144,6 +145,112 @@ namespace Rafiq.Infrastructure.Repositories
         public async Task<CommentLike?> GetCommentLikeAsync(Guid commentId, Guid motherProfileId)
         {
             return await _context.CommentLikes.FirstOrDefaultAsync(c => c.CommentId == commentId && c.MotherProfileId == motherProfileId);
+        }
+
+        public async Task<bool> DeletePostWithRelationsAsync(Guid postId)
+        {
+            var post = await _context.Posts.FirstOrDefaultAsync(p => p.Id == postId);
+            if (post == null)
+            {
+                return false;
+            }
+
+            IDbContextTransaction? transaction = null;
+            if (_context.Database.IsRelational())
+            {
+                transaction = await _context.Database.BeginTransactionAsync();
+            }
+
+            try
+            {
+                var comments = await _context.Comments
+                    .Where(c => c.PostId == postId)
+                    .Select(c => new { c.Id, c.ParentCommentId })
+                    .ToListAsync();
+
+                if (comments.Count > 0)
+                {
+                    var commentIds = comments.Select(c => c.Id).ToList();
+
+                    var commentLikes = await _context.CommentLikes
+                        .Where(cl => commentIds.Contains(cl.CommentId))
+                        .ToListAsync();
+
+                    if (commentLikes.Count > 0)
+                    {
+                        _context.CommentLikes.RemoveRange(commentLikes);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    var byId = comments.ToDictionary(c => c.Id, c => c.ParentCommentId);
+                    var orderedCommentIds = comments
+                        .OrderByDescending(c => GetDepth(c.Id, byId))
+                        .Select(c => c.Id)
+                        .ToList();
+
+                    foreach (var commentId in orderedCommentIds)
+                    {
+                        var comment = await _context.Comments.FirstOrDefaultAsync(c => c.Id == commentId);
+                        if (comment != null)
+                        {
+                            _context.Comments.Remove(comment);
+                            await _context.SaveChangesAsync();
+                        }
+                    }
+                }
+
+                var likes = await _context.Likes.Where(l => l.PostId == postId).ToListAsync();
+                if (likes.Count > 0)
+                {
+                    _context.Likes.RemoveRange(likes);
+                }
+
+                var savedPosts = await _context.SavedPosts.Where(s => s.PostId == postId).ToListAsync();
+                if (savedPosts.Count > 0)
+                {
+                    _context.SavedPosts.RemoveRange(savedPosts);
+                }
+
+                _context.Posts.Remove(post);
+                await _context.SaveChangesAsync();
+
+                if (transaction != null)
+                {
+                    await transaction.CommitAsync();
+                }
+
+                return true;
+            }
+            catch
+            {
+                if (transaction != null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                throw;
+            }
+            finally
+            {
+                if (transaction != null)
+                {
+                    await transaction.DisposeAsync();
+                }
+            }
+        }
+
+        private static int GetDepth(Guid commentId, Dictionary<Guid, Guid?> commentsById)
+        {
+            var depth = 0;
+            var current = commentId;
+
+            while (commentsById.TryGetValue(current, out var parentId) && parentId.HasValue)
+            {
+                depth++;
+                current = parentId.Value;
+            }
+
+            return depth;
         }
     }
 }

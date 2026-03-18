@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Rafiq.Application.Common.Interfaces;
+using Rafiq.Application.Common.Authorization;
 using Rafiq.Application.Services;
 using Rafiq.Application.Services.Auth;
 using Rafiq.Application.Services.Community;
@@ -137,13 +138,16 @@ builder.Services.AddAuthentication(options =>
 {
     options.TokenValidationParameters = validationParameter;
 });
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(AuthorizationPolicies.AdminOnly, policy =>
+        policy.RequireRole(RoleNames.Admin));
+});
 
 /************************************************************************************************/
 
 var app = builder.Build();
-await ApplicationDbSeeder.InitializeAsync(app.Services);
-
-
+await ApplicationDbSeeder.SeedRolesAsync(app.Services);
 
 
 // Configure the HTTP request pipeline.

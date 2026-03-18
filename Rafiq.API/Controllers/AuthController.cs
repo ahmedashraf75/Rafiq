@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rafiq.Application.Common.Authorization;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Auth;
 using System.Security.Claims;
@@ -117,6 +118,19 @@ namespace Rafiq.API.Controllers
 
             await _authService.LogoutAsync(userId);
             return Ok(new { status = "Success", message = "Logged out successfully." });
+        }
+
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+        [HttpPost("make-admin")]
+        public async Task<IActionResult> MakeAdmin([FromBody] MakeAdminRequestDto request)
+        {
+            var result = await _authService.MakeAdminAsync(request);
+            if (!result.IsSuccess)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
         }
     }
 }

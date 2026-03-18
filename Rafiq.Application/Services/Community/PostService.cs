@@ -174,6 +174,11 @@ namespace Rafiq.Application.Services.Community
             await _postRepository.SaveChangesAsync();
         }
 
+        public async Task<bool> DeletePostAsAdminAsync(Guid postId)
+        {
+            return await _postRepository.DeletePostWithRelationsAsync(postId);
+        }
+
         // --- Private Mapping Helpers ---
         private PostResponseDto MapToPostResponseDto(Post post, Guid requestUserId)
         {

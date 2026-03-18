@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Rafiq.Application.Common.Authorization;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Community;
 using Rafiq.Domain.Enums;
@@ -141,6 +142,19 @@ namespace Rafiq.API.Controllers
             if (motherId == Guid.Empty) return Unauthorized(new { status = "Error", message = "Mother profile not found for this account." });
             var comment = await _postService.CreateCommentAsync(id, dto, motherId);
             return Ok(new { status = "Success", message = "Comment added successfully.", data = comment });
+        }
+
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeletePost(Guid id)
+        {
+            var deleted = await _postService.DeletePostAsAdminAsync(id);
+            if (!deleted)
+            {
+                return NotFound(new { status = "Error", message = "Post not found." });
+            }
+
+            return Ok(new { status = "Success", message = "Post and related comments deleted." });
         }
 
     }

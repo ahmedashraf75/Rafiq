@@ -19,5 +19,6 @@ namespace Rafiq.Application.Common.Interfaces
         Task<CommentResponseDto> CreateCommentAsync(Guid postId, CreateCommentDto dto, Guid motherId);
         Task<List<CommentResponseDto>> GetPostCommentsAsync(Guid postId, int pageNumber, int pageSize, Guid motherId);
         Task ToggleCommentLikeAsync(Guid commentId, Guid motherId);
+        Task<bool> DeletePostAsAdminAsync(Guid postId);
     }
 }
