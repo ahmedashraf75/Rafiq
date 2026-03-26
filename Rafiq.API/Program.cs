@@ -72,6 +72,40 @@ builder.Services.Configure<JwtSettings>(options =>
     options.RefreshTokenExpirationDays = jwtSettings.RefreshTokenExpirationDays;
 });
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.Configure<OtpSettings>(options =>
+{
+    builder.Configuration.GetSection("Otp").Bind(options);
+
+    if (options.CodeLength <= 0)
+    {
+        options.CodeLength = 4;
+    }
+
+    if (options.ResendCooldownSeconds <= 0)
+    {
+        options.ResendCooldownSeconds = 60;
+    }
+
+    if (options.MaxSendAttemptsPerHour <= 0)
+    {
+        options.MaxSendAttemptsPerHour = 5;
+    }
+
+    if (options.RegistrationExpirationMinutes <= 0)
+    {
+        options.RegistrationExpirationMinutes = 15;
+    }
+
+    if (options.PasswordResetExpirationMinutes <= 0)
+    {
+        options.PasswordResetExpirationMinutes = 10;
+    }
+
+    if (options.PasswordResetVerificationWindowMinutes <= 0)
+    {
+        options.PasswordResetVerificationWindowMinutes = 10;
+    }
+});
 
     
 
@@ -86,6 +120,7 @@ builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IOtpService, OtpService>();
 builder.Services.AddScoped<IMemoryRepository, MemoryRepository>();
 builder.Services.AddScoped<IMemoryService, MemoryService>();
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
@@ -102,8 +137,10 @@ builder.Services.AddScoped<IGrowthInsightGenerator, GrowthInsightGenerator>();
 builder.Services.AddScoped<IGrowthChartDataBuilder, GrowthChartDataBuilder>();
 builder.Services.AddScoped<IGrowthTrackingService, GrowthTrackingService>();
 builder.Services.AddScoped<IMotherProfileService, MotherProfileService>();
+builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 builder.Services.AddScoped<IFatherProfileRepository, FatherProfileRepository>();
 builder.Services.AddScoped<IChildRepository, ChildRepository>();
+builder.Services.AddScoped<IUserAccountRepository, UserAccountRepository>();
 // Firebase Cloud Messaging — Singleton because FirebaseApp must only be initialised once per app lifetime
 builder.Services.AddSingleton<INotificationService, FcmNotificationService>();
 builder.Services.AddScoped<IFoodRepository, FoodRepository>();

@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Rafiq.Application.Common.Authorization;
@@ -12,7 +10,6 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace Rafiq.Application.Services.Auth
 {
@@ -24,28 +21,24 @@ namespace Rafiq.Application.Services.Auth
         private readonly IMotherProfileRepository _motherProfileRepository;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
         private readonly IFatherProfileRepository _fatherProfileRepository;
-        private readonly IMemoryCache _memoryCache;
-        private readonly IEmailService _emailService;
+        private readonly IOtpService _otpService;
 
-        public AuthService(UserManager<ApplicationUser> userManager,
-                            RoleManager<IdentityRole<Guid>> roleManager,
-                                IConfiguration configuration,
-                               IOptions<JwtSettings> jwtOptions,
-                               IMotherProfileRepository motherProfileRepository,
-                               IRefreshTokenRepository refreshTokenRepository,
-                               IFatherProfileRepository fatherProfileRepository,
-                               IMemoryCache memoryCache,
-                               IEmailService emailService)
+        public AuthService(
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole<Guid>> roleManager,
+            IOptions<JwtSettings> jwtOptions,
+            IMotherProfileRepository motherProfileRepository,
+            IRefreshTokenRepository refreshTokenRepository,
+            IFatherProfileRepository fatherProfileRepository,
+            IOtpService otpService)
         {
-
             _userManager = userManager;
             _roleManager = roleManager;
             _jwtSettings = jwtOptions.Value;
             _motherProfileRepository = motherProfileRepository;
             _refreshTokenRepository = refreshTokenRepository;
             _fatherProfileRepository = fatherProfileRepository;
-            _memoryCache = memoryCache;
-            _emailService = emailService;
+            _otpService = otpService;
         }
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
@@ -89,23 +82,27 @@ namespace Rafiq.Application.Services.Auth
                 FirstName = firstName,
                 LastName = lastName,
                 DateOfBirth = request.DateOfBirth,
-                IsActive = false, // User is inactive until email is verified
+                IsActive = false,
                 IsEmailVerified = false,
                 CreatedAt = DateTime.UtcNow
             };
+
             var result = await _userManager.CreateAsync(user, request.Password);
             if (!result.Succeeded)
             {
-                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                return new AuthResponseDto { IsSuccess = false, Message = $"User creation failed: {errors}" };
+                var errors = string.Join(", ", result.Errors.Select(error => error.Description));
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = $"User creation failed: {errors}"
+                };
             }
 
-            // 1. Assign role based on validated profile type (no dynamic role creation).
             var addRoleResult = await _userManager.AddToRoleAsync(user, normalizedRole);
             if (!addRoleResult.Succeeded)
             {
                 await _userManager.DeleteAsync(user);
-                var roleErrors = string.Join(", ", addRoleResult.Errors.Select(e => e.Description));
+                var roleErrors = string.Join(", ", addRoleResult.Errors.Select(error => error.Description));
                 return new AuthResponseDto
                 {
                     IsSuccess = false,
@@ -113,7 +110,6 @@ namespace Rafiq.Application.Services.Auth
                 };
             }
 
-            // 2. Create MotherProfile or FatherProfile if role matches
             try
             {
                 if (profileType == RoleNames.MotherProfile)
@@ -124,10 +120,9 @@ namespace Rafiq.Application.Services.Auth
                         IsPregnant = request.CurrentPregnancyWeek.HasValue
                     };
 
-                    // If she is pregnant, calculate the due date
                     if (request.CurrentPregnancyWeek.HasValue)
                     {
-                        int weeksRemaining = 40 - request.CurrentPregnancyWeek.Value;
+                        var weeksRemaining = 40 - request.CurrentPregnancyWeek.Value;
                         profile.PregnancyDueDate = DateTime.UtcNow.AddDays(weeksRemaining * 7);
                     }
 
@@ -135,12 +130,10 @@ namespace Rafiq.Application.Services.Auth
                 }
                 else if (profileType == RoleNames.FatherProfile)
                 {
-                    var profile = new FatherProfile
+                    await _fatherProfileRepository.CreateAsync(new FatherProfile
                     {
                         UserId = user.Id
-                    };
-
-                    await _fatherProfileRepository.CreateAsync(profile);
+                    });
                 }
             }
             catch
@@ -153,35 +146,21 @@ namespace Rafiq.Application.Services.Auth
                 };
             }
 
-            // 3. Generate and Send OTP instead of returning JWT tokens
-            var otp = new Random().Next(1000, 9999).ToString();
-            
-            // Store in memory cache for 15 minutes (using a specific prefix for registration)
-            _memoryCache.Set($"REG_OTP_{request.Email}", otp, TimeSpan.FromMinutes(15));
-            
-            // Send OTP via Email
-            await _emailService.SendEmailAsync(
-                request.Email, 
-                "Verify Your Email - Rafiq", 
-                $"Welcome to Rafiq! Your email verification code is: {otp}. It is valid for 15 minutes."
-            );
-            
+            var otpResult = await _otpService.StartOtpChallengeAsync(user, OtpPurpose.Registration);
 
-            // Return success without JWT tokens. The mobile app must transition to the OTP screen.
             return new AuthResponseDto
             {
                 IsSuccess = true,
-                Message = "User registered successfully. An OTP has been sent to your email.",
+                Message = otpResult.IsSuccess
+                    ? "User registered successfully. An OTP has been sent to your email."
+                    : "User registered successfully, but OTP delivery is not available right now. Please use the resend OTP endpoint.",
                 Token = string.Empty,
                 RefreshToken = string.Empty
             };
         }
 
-
-
         public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request)
         {
-            // Check if the user exists
             var existingUser = await _userManager.FindByEmailAsync(request.Email);
             if (existingUser == null)
             {
@@ -192,17 +171,15 @@ namespace Rafiq.Application.Services.Auth
                 };
             }
 
-            // Guard against unverified users logging in
             if (!existingUser.IsActive || !existingUser.IsEmailVerified)
             {
                 return new AuthResponseDto
                 {
                     IsSuccess = false,
-                    Message = "Please verify your email before logging in. If you need a new OTP, try registering again."
+                    Message = "Please verify your email before logging in. Use the resend OTP endpoint if you need a new code."
                 };
             }
 
-            // Check if the password is correct
             var isPasswordValid = await _userManager.CheckPasswordAsync(existingUser, request.Password);
             if (!isPasswordValid)
             {
@@ -212,9 +189,8 @@ namespace Rafiq.Application.Services.Auth
                     Message = "Invalid email or password"
                 };
             }
-            // Generate JWT token
+
             var userRoles = await _userManager.GetRolesAsync(existingUser);
-            // Generate JWT token and refresh token
             var token = GenerateJwtToken(existingUser, userRoles);
             var refreshTokenString = GenerateRefreshToken();
 
@@ -225,7 +201,6 @@ namespace Rafiq.Application.Services.Auth
                 ApplicationUserId = existingUser.Id
             };
 
-            // Save refresh token using the repository
             await _refreshTokenRepository.AddAsync(refreshToken);
 
             return new AuthResponseDto
@@ -235,12 +210,8 @@ namespace Rafiq.Application.Services.Auth
                 Token = token,
                 RefreshToken = refreshTokenString
             };
-
         }
 
-        // This method will validate the refresh token,
-        // generate a new JWT token and a new refresh token,
-        // and update the database with the new refresh token and its expiry time.
         public async Task<AuthResponseDto> RefreshTokenAsync(TokenRequestDto request)
         {
             var principal = GetPrincipalFromExpiredToken(request.AccessToken);
@@ -248,35 +219,37 @@ namespace Rafiq.Application.Services.Auth
             {
                 return new AuthResponseDto { IsSuccess = false, Message = "Invalid access token" };
             }
-            var Claims = principal.Claims.ToList();
-            var userIdClaim = Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+
+            var claims = principal.Claims.ToList();
+            var userIdClaim = claims.FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier);
             if (userIdClaim == null)
             {
                 return new AuthResponseDto { IsSuccess = false, Message = "Invalid access token" };
             }
+
             var userId = Guid.Parse(userIdClaim.Value);
             var user = await _userManager.FindByIdAsync(userId.ToString());
-            if (user == null) {
+            if (user == null)
+            {
                 return new AuthResponseDto { IsSuccess = false, Message = "User not found" };
             }
 
-            // Find the specific refresh token in the database
             var existingToken = await _refreshTokenRepository.GetByTokenAsync(request.RefreshToken);
-
-            if(existingToken == null || existingToken.ApplicationUserId != user.Id)
+            if (existingToken == null || existingToken.ApplicationUserId != user.Id)
             {
                 return new AuthResponseDto { IsSuccess = false, Message = "Invalid refresh token" };
             }
-            if(existingToken.IsExpired)
+
+            if (existingToken.IsExpired)
             {
                 return new AuthResponseDto { IsSuccess = false, Message = "Refresh token has expired please log-in again" };
             }
-            if(!existingToken.IsActive)
+
+            if (!existingToken.IsActive)
             {
                 return new AuthResponseDto { IsSuccess = false, Message = "Refresh token was revoked" };
             }
 
-            // Revoke the old token
             existingToken.RevokedOn = DateTime.UtcNow;
             await _refreshTokenRepository.UpdateAsync(existingToken);
 
@@ -300,12 +273,7 @@ namespace Rafiq.Application.Services.Auth
                 Token = newJwtToken,
                 RefreshToken = newRefreshTokenString
             };
-
         }
-
-
-
-
 
         public async Task<AuthResponseDto> VerifyRegistrationOtpAsync(VerifyRegistrationOtpDto request)
         {
@@ -320,130 +288,132 @@ namespace Rafiq.Application.Services.Auth
                 return new AuthResponseDto { IsSuccess = false, Message = "Email is already verified. You can log in." };
             }
 
-            if (_memoryCache.TryGetValue($"REG_OTP_{request.Email}", out string? cachedOtp))
+            var verificationResult = await _otpService.VerifyOtpAsync(request.Email, request.OtpCode, OtpPurpose.Registration);
+            if (!verificationResult.IsSuccess)
             {
-                if (cachedOtp == request.OtpCode)
-                {
-                    // OTP is valid, activate the user
-                    user.IsEmailVerified = true;
-                    user.IsActive = true;
-                    await _userManager.UpdateAsync(user);
-
-                    // Remove the OTP from cache
-                    _memoryCache.Remove($"REG_OTP_{request.Email}");
-
-                    // Now generate the JWT and Refresh Token
-                    var userRoles = await _userManager.GetRolesAsync(user);
-                    var token = GenerateJwtToken(user, userRoles);
-                    var refreshTokenString = GenerateRefreshToken();
-
-                    var refreshToken = new RefreshToken
-                    {
-                        Token = refreshTokenString,
-                        ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
-                        ApplicationUserId = user.Id
-                    };
-
-                    await _refreshTokenRepository.AddAsync(refreshToken);
-
-                    return new AuthResponseDto
-                    {
-                        IsSuccess = true,
-                        Message = "Email verified successfully.",
-                        Token = token,
-                        RefreshToken = refreshTokenString
-                    };
-                }
+                return new AuthResponseDto { IsSuccess = false, Message = verificationResult.Message };
             }
 
-            return new AuthResponseDto { IsSuccess = false, Message = "Invalid or expired OTP code." };
+            user.IsEmailVerified = true;
+            user.IsActive = true;
+            await _userManager.UpdateAsync(user);
+
+            var userRoles = await _userManager.GetRolesAsync(user);
+            var token = GenerateJwtToken(user, userRoles);
+            var refreshTokenString = GenerateRefreshToken();
+
+            var refreshToken = new RefreshToken
+            {
+                Token = refreshTokenString,
+                ExpiresOn = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays),
+                ApplicationUserId = user.Id
+            };
+
+            await _refreshTokenRepository.AddAsync(refreshToken);
+
+            return new AuthResponseDto
+            {
+                IsSuccess = true,
+                Message = "Email verified successfully.",
+                Token = token,
+                RefreshToken = refreshTokenString
+            };
         }
 
         public async Task<AuthResponseDto> ChangePasswordAsync(Guid userId, ChangePasswordDto request)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());
-            if (user == null) return new AuthResponseDto { IsSuccess = false, Message = "User not found" };
+            if (user == null)
+            {
+                return new AuthResponseDto { IsSuccess = false, Message = "User not found" };
+            }
 
             var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
             if (!result.Succeeded)
             {
-                return new AuthResponseDto 
-                { 
-                    IsSuccess = false, 
-                    Message = string.Join(", ", result.Errors.Select(e => e.Description)) 
+                return new AuthResponseDto
+                {
+                    IsSuccess = false,
+                    Message = string.Join(", ", result.Errors.Select(error => error.Description))
                 };
             }
 
             return new AuthResponseDto { IsSuccess = true, Message = "Password changed successfully." };
         }
 
-        public async Task<bool> ForgetPasswordAsync(ForgetPasswordDto request)
+        public async Task<OtpSendResult> ForgetPasswordAsync(ForgetPasswordDto request)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
-            if (user == null) return false;
+            if (user == null)
+            {
+                return new OtpSendResult
+                {
+                    IsSuccess = false,
+                    Status = OtpSendStatus.UserNotFound,
+                    Purpose = OtpPurpose.PasswordReset,
+                    Message = "No account was found for the provided email."
+                };
+            }
 
-            // Generate a 4-digit OTP
-            var otp = new Random().Next(1000, 9999).ToString();
-
-            // Store in memory cache for 10 minutes
-            _memoryCache.Set($"OTP_{request.Email}", otp, TimeSpan.FromMinutes(10));
-
-            // Send Email
-            await _emailService.SendEmailAsync(request.Email, "Reset Your Password - Rafiq", $"Your OTP code is: {otp}");
-
-            return true;
+            return await _otpService.StartOtpChallengeAsync(user, OtpPurpose.PasswordReset);
         }
 
-        public async Task<bool> VerifyOtpAsync(VerifyOtpDto request)
+        public async Task<OtpVerificationResult> VerifyOtpAsync(VerifyOtpDto request)
         {
-            var user = await _userManager.FindByEmailAsync(request.Email);
-            if (user == null) return false;
+            return await _otpService.VerifyOtpAsync(request.Email, request.OtpCode, OtpPurpose.PasswordReset);
+        }
 
-            if (_memoryCache.TryGetValue($"OTP_{request.Email}", out string cachedOtp))
+        public async Task<OtpSendResult> ResendOtpAsync(ResendOtpRequestDto request)
+        {
+            if (request.Purpose is null)
             {
-                if (cachedOtp == request.OtpCode)
+                return new OtpSendResult
                 {
-                    // To prevent immediate reuse slightly, keep an indicator that OTP was verified
-                    _memoryCache.Set($"OTP_VERIFIED_{request.Email}", true, TimeSpan.FromMinutes(10));
-                    _memoryCache.Remove($"OTP_{request.Email}"); // Remove OTP so it cannot be reused
-                    return true;
-                }
+                    IsSuccess = false,
+                    Status = OtpSendStatus.InvalidRequest,
+                    Purpose = OtpPurpose.Registration,
+                    Message = "OTP purpose is required."
+                };
             }
-            return false;
+
+            return await _otpService.ResendOtpAsync(request.Identifier, request.Purpose.Value);
         }
 
         public async Task<bool> ResetPasswordAsync(ResetPasswordDto request)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
-            if (user == null) return false;
-
-            // Check if OTP was verified
-            if (_memoryCache.TryGetValue($"OTP_VERIFIED_{request.Email}", out bool isVerified) && isVerified)
+            if (user == null)
             {
-                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var result = await _userManager.ResetPasswordAsync(user, token, request.NewPassword);
-                
-                if (result.Succeeded)
-                {
-                    _memoryCache.Remove($"OTP_VERIFIED_{request.Email}");
-                    return true;
-                }
+                return false;
             }
-            return false;
+
+            if (!_otpService.IsPasswordResetVerified(user))
+            {
+                return false;
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var result = await _userManager.ResetPasswordAsync(user, token, request.NewPassword);
+            if (!result.Succeeded)
+            {
+                return false;
+            }
+
+            _otpService.ClearPasswordResetVerification(user);
+            return true;
         }
 
         public async Task<bool> LogoutAsync(Guid userId)
         {
-            // Usually jwt token removal is done on client side.
-            // But we can mark all refresh tokens as revoked.
             var tokens = await _refreshTokenRepository.GetAllTokensByUserIdAsync(userId);
-            var userTokens = tokens.Where(t => t.IsActive).ToList();
-            
-            foreach(var token in userTokens)
+            var userTokens = tokens.Where(token => token.IsActive).ToList();
+
+            foreach (var token in userTokens)
             {
                 token.RevokedOn = DateTime.UtcNow;
                 await _refreshTokenRepository.UpdateAsync(token);
             }
+
             return true;
         }
 
@@ -489,7 +459,7 @@ namespace Rafiq.Application.Services.Auth
             var addResult = await _userManager.AddToRoleAsync(user, RoleNames.Admin);
             if (!addResult.Succeeded)
             {
-                var errors = string.Join(", ", addResult.Errors.Select(e => e.Description));
+                var errors = string.Join(", ", addResult.Errors.Select(error => error.Description));
                 return new AuthResponseDto
                 {
                     IsSuccess = false,
@@ -506,29 +476,26 @@ namespace Rafiq.Application.Services.Auth
 
         private string GenerateJwtToken(ApplicationUser user, IEnumerable<string> roles)
         {
-
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email ?? ""),
+                new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
-            
-            foreach (var role in roles.Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.OrdinalIgnoreCase))
+
+            foreach (var role in roles.Where(role => !string.IsNullOrWhiteSpace(role)).Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 claims.Add(new Claim(ClaimTypes.Role, role));
             }
-
 
             var token = new JwtSecurityToken(
                 issuer: _jwtSettings.Issuer,
                 audience: _jwtSettings.Audience,
                 claims: claims,
                 expires: DateTime.UtcNow.AddMinutes(_jwtSettings.DurationInMinutes),
-                signingCredentials: creds
-            );
+                signingCredentials: creds);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
@@ -536,7 +503,6 @@ namespace Rafiq.Application.Services.Auth
         private static bool TryResolveProfileType(RegisterRequestDto request, out string profileType, out string roleName)
         {
             var rawValue = string.IsNullOrWhiteSpace(request.ProfileType) ? request.Role : request.ProfileType;
-
             var normalized = rawValue?.Replace(" ", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
 
             if (string.Equals(normalized, RoleNames.MotherProfile, StringComparison.OrdinalIgnoreCase))
@@ -558,7 +524,6 @@ namespace Rafiq.Application.Services.Auth
             return false;
         }
 
-
         private string GenerateRefreshToken()
         {
             var randomNumber = new byte[64];
@@ -566,8 +531,6 @@ namespace Rafiq.Application.Services.Auth
             rng.GetBytes(randomNumber);
             return Convert.ToBase64String(randomNumber);
         }
-
-
 
         private ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
         {
@@ -578,46 +541,35 @@ namespace Rafiq.Application.Services.Auth
                 ValidateIssuer = true,
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key)),
-                ValidateLifetime = false, // we want to get claims from expired token
+                ValidateLifetime = false,
                 ValidIssuer = _jwtSettings.Issuer,
                 ValidAudience = _jwtSettings.Audience
             };
 
-
-            //here i am trying to validate the token using the token handler and the validation parameters.
-            //If the token is valid, it will return the claims principal.
-            //If the token is invalid, it will throw an exception which I catch and return null.
-            //I also check if the token is a JWT token and if the signing algorithm is HMAC SHA256, if not I return null.
-            //because token can pass validation but still be invalid if it is not a JWT token or if it is signed with a different algorithm than expected.
             try
             {
-                //the principal here is the claims principal that contains the claims from the token if the token is valid.
-                //the principal here is used to generate a new token with the same claims but a new expiry time.
                 var principal = tokenHandler.ValidateToken(token, tokenValidationParameters, out SecurityToken validatedToken);
                 var jwtToken = validatedToken as JwtSecurityToken;
                 var expectedAlgorithm = SecurityAlgorithms.HmacSha256;
-                if (jwtToken == null || !jwtToken.Header.Alg.Equals(expectedAlgorithm, StringComparison.InvariantCultureIgnoreCase)) return null;
-
+                if (jwtToken == null || !jwtToken.Header.Alg.Equals(expectedAlgorithm, StringComparison.InvariantCultureIgnoreCase))
+                {
+                    return null;
+                }
 
                 return principal;
-
             }
             catch (SecurityTokenException)
             {
-
                 return null;
             }
             catch (ArgumentException)
             {
-
                 return null;
             }
             catch (Exception)
             {
-
                 return null;
             }
         }
-
     }
 }

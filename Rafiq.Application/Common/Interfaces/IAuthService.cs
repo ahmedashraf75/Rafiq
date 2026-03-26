@@ -11,8 +11,9 @@ namespace Rafiq.Application.Common.Interfaces
         Task<AuthResponseDto> LoginAsync(LoginRequestDto request);
         Task<AuthResponseDto> RefreshTokenAsync(TokenRequestDto request);
         Task<AuthResponseDto> ChangePasswordAsync(Guid userId, ChangePasswordDto request);
-        Task<bool> ForgetPasswordAsync(ForgetPasswordDto request);
-        Task<bool> VerifyOtpAsync(VerifyOtpDto request);
+        Task<OtpSendResult> ForgetPasswordAsync(ForgetPasswordDto request);
+        Task<OtpVerificationResult> VerifyOtpAsync(VerifyOtpDto request);
+        Task<OtpSendResult> ResendOtpAsync(ResendOtpRequestDto request);
         Task<bool> ResetPasswordAsync(ResetPasswordDto request);
         Task<bool> LogoutAsync(Guid userId);
         Task<AuthResponseDto> VerifyRegistrationOtpAsync(VerifyRegistrationOtpDto request);

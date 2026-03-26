@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Rafiq.Application.Common.Authorization;
 using Rafiq.Application.Common.Interfaces;
@@ -7,30 +8,26 @@ using System.Security.Claims;
 
 namespace Rafiq.API.Controllers
 {
-
     [Route("api/[controller]")]
     [ApiController]
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+
         public AuthController(IAuthService authService)
         {
             _authService = authService;
         }
 
-
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
         {
-            // The password confirmation check ideally happens on the Mobile App, 
-            // but you can double check it here using FluentValidation if you want.
             var result = await _authService.RegisterAsync(request);
             if (!result.IsSuccess)
             {
-                // Return 400 Bad Request with the error message
                 return BadRequest(result);
             }
-            // Return 200 OK with the Token
+
             return Ok(result);
         }
 
@@ -42,6 +39,7 @@ namespace Rafiq.API.Controllers
             {
                 return Unauthorized(result);
             }
+
             return Ok(result);
         }
 
@@ -53,6 +51,7 @@ namespace Rafiq.API.Controllers
             {
                 return Unauthorized(result);
             }
+
             return Ok(result);
         }
 
@@ -61,10 +60,16 @@ namespace Rafiq.API.Controllers
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto request)
         {
             var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!Guid.TryParse(userIdString, out Guid userId)) return Unauthorized();
+            if (!Guid.TryParse(userIdString, out var userId))
+            {
+                return Unauthorized();
+            }
 
             var result = await _authService.ChangePasswordAsync(userId, request);
-            if (!result.IsSuccess) return BadRequest(result);
+            if (!result.IsSuccess)
+            {
+                return BadRequest(result);
+            }
 
             return Ok(result);
         }
@@ -72,19 +77,22 @@ namespace Rafiq.API.Controllers
         [HttpPost("forget-password")]
         public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordDto request)
         {
-            var success = await _authService.ForgetPasswordAsync(request);
-            if (!success) return BadRequest(new { status = "Error", message = "Could not process your request." });
+            var result = await _authService.ForgetPasswordAsync(request);
+            return CreateOtpSendResponse(result);
+        }
 
-            return Ok(new { status = "Success", message = "OTP sent to your email." });
+        [HttpPost("resend-otp")]
+        public async Task<IActionResult> ResendOtp([FromBody] ResendOtpRequestDto request)
+        {
+            var result = await _authService.ResendOtpAsync(request);
+            return CreateOtpSendResponse(result);
         }
 
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpDto request)
         {
-            var success = await _authService.VerifyOtpAsync(request);
-            if (!success) return BadRequest(new { status = "Error", message = "Invalid OTP or Email." });
-
-            return Ok(new { status = "Success", message = "OTP verified successfully." });
+            var result = await _authService.VerifyOtpAsync(request);
+            return CreateOtpVerificationResponse(result);
         }
 
         [HttpPost("verify-registration")]
@@ -93,10 +101,9 @@ namespace Rafiq.API.Controllers
             var result = await _authService.VerifyRegistrationOtpAsync(request);
             if (!result.IsSuccess)
             {
-                // Return 400 Bad Request if OTP is invalid
                 return BadRequest(result);
             }
-            // Return 200 OK with the Token
+
             return Ok(result);
         }
 
@@ -104,7 +111,14 @@ namespace Rafiq.API.Controllers
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto request)
         {
             var success = await _authService.ResetPasswordAsync(request);
-            if (!success) return BadRequest(new { status = "Error", message = "Could not reset password. Ensure OTP was verified." });
+            if (!success)
+            {
+                return BadRequest(new
+                {
+                    status = "Error",
+                    message = "Could not reset password. Ensure OTP was verified and has not expired."
+                });
+            }
 
             return Ok(new { status = "Success", message = "Password reset successfully." });
         }
@@ -114,7 +128,10 @@ namespace Rafiq.API.Controllers
         public async Task<IActionResult> Logout()
         {
             var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!Guid.TryParse(userIdString, out Guid userId)) return Unauthorized();
+            if (!Guid.TryParse(userIdString, out var userId))
+            {
+                return Unauthorized();
+            }
 
             await _authService.LogoutAsync(userId);
             return Ok(new { status = "Success", message = "Logged out successfully." });
@@ -131,6 +148,61 @@ namespace Rafiq.API.Controllers
             }
 
             return Ok(result);
+        }
+
+        private IActionResult CreateOtpSendResponse(OtpSendResult result)
+        {
+            var payload = new
+            {
+                status = result.IsSuccess ? "Success" : "Error",
+                code = result.Status.ToString(),
+                message = result.Message,
+                data = new
+                {
+                    purpose = result.Purpose,
+                    expiresAtUtc = result.ExpiresAtUtc,
+                    retryAfterSeconds = result.RetryAfterSeconds
+                }
+            };
+
+            if (result.IsSuccess)
+            {
+                return Ok(payload);
+            }
+
+            return result.Status switch
+            {
+                OtpSendStatus.UserNotFound => NotFound(payload),
+                OtpSendStatus.CooldownActive => StatusCode(StatusCodes.Status429TooManyRequests, payload),
+                OtpSendStatus.TooManyRequests => StatusCode(StatusCodes.Status429TooManyRequests, payload),
+                OtpSendStatus.DeliveryUnavailable => StatusCode(StatusCodes.Status503ServiceUnavailable, payload),
+                _ => BadRequest(payload)
+            };
+        }
+
+        private IActionResult CreateOtpVerificationResponse(OtpVerificationResult result)
+        {
+            var payload = new
+            {
+                status = result.IsSuccess ? "Success" : "Error",
+                code = result.Status.ToString(),
+                message = result.Message,
+                data = new
+                {
+                    purpose = result.Purpose
+                }
+            };
+
+            if (result.IsSuccess)
+            {
+                return Ok(payload);
+            }
+
+            return result.Status switch
+            {
+                OtpVerificationStatus.UserNotFound => NotFound(payload),
+                _ => BadRequest(payload)
+            };
         }
     }
 }
