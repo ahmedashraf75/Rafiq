@@ -37,14 +37,19 @@ namespace Rafiq.Infrastructure.ExternalServices
             // Initialise Firebase only once for the entire application lifetime
             if (FirebaseApp.DefaultInstance == null)
             {
-                string keyPath = configuration["Firebase:ServiceAccountKeyPath"]
-                    ?? throw new InvalidOperationException(
-                        "Firebase:ServiceAccountKeyPath is not configured in appsettings.json");
+                string? keyPath = configuration["Firebase:ServiceAccountKeyPath"];
 
-                FirebaseApp.Create(new AppOptions
+                if (string.IsNullOrWhiteSpace(keyPath) || !System.IO.File.Exists(keyPath))
                 {
-                    Credential = GoogleCredential.FromFile(keyPath)
-                });
+                    _logger.LogWarning("Firebase:ServiceAccountKeyPath is not configured or the credential file does not exist. Push notifications will be disabled.");
+                }
+                else
+                {
+                    FirebaseApp.Create(new AppOptions
+                    {
+                        Credential = GoogleCredential.FromFile(keyPath)
+                    });
+                }
             }
         }
 
@@ -55,6 +60,12 @@ namespace Rafiq.Infrastructure.ExternalServices
             if (string.IsNullOrWhiteSpace(deviceToken))
             {
                 _logger.LogWarning("Attempted to send FCM notification but device token is empty.");
+                return;
+            }
+
+            if (FirebaseApp.DefaultInstance == null)
+            {
+                _logger.LogWarning("Firebase is not initialized. Skipping push notification.");
                 return;
             }
 

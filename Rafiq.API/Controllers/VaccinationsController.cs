@@ -22,7 +22,7 @@ namespace Rafiq.API.Controllers
         }
 
         [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
-        [HttpPost]
+        [HttpPost("CreateVaccine")]
         public async Task<IActionResult> CreateVaccination([FromBody] CreateVaccinationDto dto)
         {
             if (!ModelState.IsValid)

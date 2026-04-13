@@ -185,6 +185,7 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 await ApplicationDbSeeder.SeedRolesAsync(app.Services);
+await ApplicationDbSeeder.SeedAdminUserAsync(app.Services);
 
 
 var enableSwagger = builder.Configuration.GetValue<bool>("Swagger:Enabled");
