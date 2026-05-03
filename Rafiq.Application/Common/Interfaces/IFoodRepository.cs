@@ -1,5 +1,6 @@
 using Rafiq.Domain.Entities.General;
 using Rafiq.Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -9,7 +10,8 @@ namespace Rafiq.Application.Common.Interfaces
     {
         Task<IEnumerable<Food>> GetAllFoodsAsync();
         Task<IEnumerable<Food>> GetFoodsByCategoryAsync(FoodCategory category);
-        Task<Food> GetFoodByIdAsync(System.Guid id);
+        Task<Food> GetFoodByIdAsync(Guid id);
         Task AddFoodAsync(Food food);
+        Task<bool> DeleteFoodAsync(Guid id);
     }
 }

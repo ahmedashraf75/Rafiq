@@ -51,5 +51,21 @@ namespace Rafiq.API.Controllers
             var createdFood = await _foodService.CreateFoodAsync(foodDto);
             return CreatedAtAction(nameof(GetAllFoods), new { id = createdFood.Id }, new { status = "Success", message = "Food created successfully.", data = createdFood });
         }
+
+        /// <summary>
+        /// Admin-only: Delete a food item by ID.
+        /// </summary>
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteFood(Guid id)
+        {
+            var deleted = await _foodService.DeleteFoodAsync(id);
+            if (!deleted)
+            {
+                return NotFound(new { status = "Error", message = "Food not found." });
+            }
+
+            return Ok(new { status = "Success", message = "Food deleted successfully." });
+        }
     }
 }

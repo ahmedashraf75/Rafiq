@@ -174,9 +174,56 @@ namespace Rafiq.Application.Services.Community
             await _postRepository.SaveChangesAsync();
         }
 
+        // ======================== USER OPERATIONS (ownership-checked) ========================
+
+        /// <summary>
+        /// Allows a user to delete their own post only.
+        /// Verifies that the post belongs to the requesting mother before deleting.
+        /// </summary>
+        public async Task<bool> DeleteOwnPostAsync(Guid postId, Guid motherId)
+        {
+            var post = await _postRepository.GetByIdAsync(postId);
+            if (post == null) return false;
+
+            // Ownership check: only the post author can delete their own post
+            if (post.MotherProfileId != motherId) return false;
+
+            return await _postRepository.DeletePostWithRelationsAsync(postId);
+        }
+
+        /// <summary>
+        /// Allows a user to delete their own comment only.
+        /// Verifies that the comment belongs to the requesting mother before deleting.
+        /// </summary>
+        public async Task<bool> DeleteOwnCommentAsync(Guid commentId, Guid motherId)
+        {
+            var comment = await _postRepository.GetCommentByIdAsync(commentId);
+            if (comment == null) return false;
+
+            // Ownership check: only the comment author can delete their own comment
+            if (comment.MotherProfileId != motherId) return false;
+
+            return await _postRepository.DeleteCommentWithRelationsAsync(commentId);
+        }
+
+        // ======================== ADMIN OPERATIONS (no ownership check) ========================
+
         public async Task<bool> DeletePostAsAdminAsync(Guid postId)
         {
             return await _postRepository.DeletePostWithRelationsAsync(postId);
+        }
+
+        public async Task<bool> DeleteCommentAsAdminAsync(Guid commentId)
+        {
+            return await _postRepository.DeleteCommentWithRelationsAsync(commentId);
+        }
+
+        public async Task<List<PostResponseDto>> GetAllPostsForAdminAsync(int pageNumber, int pageSize, Domain.Enums.PostType? type)
+        {
+            var posts = await _postRepository.GetPagedPostsAsync(pageNumber, pageSize, type);
+            // Admin view: use Guid.Empty since admin doesn't have a mother profile - 
+            // IsLikedByMe/IsSavedByMe will always be false for admin.
+            return posts.Select(p => MapToPostResponseDto(p, Guid.Empty)).ToList();
         }
 
         // --- Private Mapping Helpers ---

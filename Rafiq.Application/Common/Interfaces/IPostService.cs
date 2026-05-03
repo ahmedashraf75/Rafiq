@@ -19,6 +19,14 @@ namespace Rafiq.Application.Common.Interfaces
         Task<CommentResponseDto> CreateCommentAsync(Guid postId, CreateCommentDto dto, Guid motherId);
         Task<List<CommentResponseDto>> GetPostCommentsAsync(Guid postId, int pageNumber, int pageSize, Guid motherId);
         Task ToggleCommentLikeAsync(Guid commentId, Guid motherId);
+
+        // User operations (ownership-checked)
+        Task<bool> DeleteOwnPostAsync(Guid postId, Guid motherId);
+        Task<bool> DeleteOwnCommentAsync(Guid commentId, Guid motherId);
+
+        // Admin operations (no ownership check)
         Task<bool> DeletePostAsAdminAsync(Guid postId);
+        Task<bool> DeleteCommentAsAdminAsync(Guid commentId);
+        Task<List<PostResponseDto>> GetAllPostsForAdminAsync(int pageNumber, int pageSize, Domain.Enums.PostType? type);
     }
 }

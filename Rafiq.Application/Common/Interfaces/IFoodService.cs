@@ -1,5 +1,6 @@
 using Rafiq.Application.DTOs.Foods;
 using Rafiq.Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -9,7 +10,8 @@ namespace Rafiq.Application.Common.Interfaces
     {
         Task<IEnumerable<FoodDto>> GetAllFoodsAsync();
         Task<IEnumerable<FoodDto>> GetFoodsByCategoryAsync(FoodCategory category);
-        Task<FoodDto> GetFoodByIdAsync(System.Guid id);
+        Task<FoodDto> GetFoodByIdAsync(Guid id);
         Task<FoodDto> CreateFoodAsync(FoodDto foodDto);
+        Task<bool> DeleteFoodAsync(Guid id);
     }
 }

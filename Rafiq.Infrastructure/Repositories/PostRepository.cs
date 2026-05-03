@@ -239,6 +239,99 @@ namespace Rafiq.Infrastructure.Repositories
             }
         }
 
+        public async Task<bool> DeleteCommentWithRelationsAsync(Guid commentId)
+        {
+            var comment = await _context.Comments.FirstOrDefaultAsync(c => c.Id == commentId);
+            if (comment == null)
+            {
+                return false;
+            }
+
+            IDbContextTransaction? transaction = null;
+            if (_context.Database.IsRelational())
+            {
+                transaction = await _context.Database.BeginTransactionAsync();
+            }
+
+            try
+            {
+                // Recursively collect all descendant comment IDs (replies of replies)
+                var allCommentIds = new List<Guid>();
+                await CollectDescendantCommentIds(commentId, allCommentIds);
+                allCommentIds.Add(commentId); // Include the comment itself
+
+                // Remove all comment likes for all collected comments
+                var commentLikes = await _context.CommentLikes
+                    .Where(cl => allCommentIds.Contains(cl.CommentId))
+                    .ToListAsync();
+
+                if (commentLikes.Count > 0)
+                {
+                    _context.CommentLikes.RemoveRange(commentLikes);
+                    await _context.SaveChangesAsync();
+                }
+
+                // Delete comments from deepest to shallowest to respect FK constraints
+                var allComments = await _context.Comments
+                    .Where(c => allCommentIds.Contains(c.Id))
+                    .Select(c => new { c.Id, c.ParentCommentId })
+                    .ToListAsync();
+
+                var byId = allComments.ToDictionary(c => c.Id, c => c.ParentCommentId);
+                var orderedIds = allComments
+                    .OrderByDescending(c => GetDepth(c.Id, byId))
+                    .Select(c => c.Id)
+                    .ToList();
+
+                foreach (var id in orderedIds)
+                {
+                    var c = await _context.Comments.FirstOrDefaultAsync(x => x.Id == id);
+                    if (c != null)
+                    {
+                        _context.Comments.Remove(c);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
+                if (transaction != null)
+                {
+                    await transaction.CommitAsync();
+                }
+
+                return true;
+            }
+            catch
+            {
+                if (transaction != null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                throw;
+            }
+            finally
+            {
+                if (transaction != null)
+                {
+                    await transaction.DisposeAsync();
+                }
+            }
+        }
+
+        private async Task CollectDescendantCommentIds(Guid parentId, List<Guid> collected)
+        {
+            var childIds = await _context.Comments
+                .Where(c => c.ParentCommentId == parentId)
+                .Select(c => c.Id)
+                .ToListAsync();
+
+            foreach (var childId in childIds)
+            {
+                collected.Add(childId);
+                await CollectDescendantCommentIds(childId, collected);
+            }
+        }
+
         private static int GetDepth(Guid commentId, Dictionary<Guid, Guid?> commentsById)
         {
             var depth = 0;

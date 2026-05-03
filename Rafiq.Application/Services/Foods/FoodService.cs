@@ -53,6 +53,11 @@ namespace Rafiq.Application.Services.Foods
             return foodDto;
         }
 
+        public async Task<bool> DeleteFoodAsync(Guid id)
+        {
+            return await _foodRepository.DeleteFoodAsync(id);
+        }
+
         private FoodDto MapToDto(Food food)
         {
             return new FoodDto

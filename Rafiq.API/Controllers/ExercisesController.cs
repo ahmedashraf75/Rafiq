@@ -55,6 +55,7 @@ namespace Rafiq.API.Controllers
             return Ok(new { status = "Success", data = exercise });
         }
 
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteExercise(Guid id)
         {

@@ -32,6 +32,9 @@ namespace Rafiq.Application.Common.Interfaces
         Task AddCommentLikeAsync(CommentLike like);
         Task RemoveCommentLikeAsync(CommentLike like);
         Task<CommentLike?> GetCommentLikeAsync(Guid commentId, Guid motherProfileId);
+
+        // Admin operations
         Task<bool> DeletePostWithRelationsAsync(Guid postId);
+        Task<bool> DeleteCommentWithRelationsAsync(Guid commentId);
     }
 }

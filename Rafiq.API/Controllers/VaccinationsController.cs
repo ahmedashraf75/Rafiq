@@ -11,7 +11,7 @@ namespace Rafiq.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Added Authorize based on context
+    [Authorize]
     public class VaccinationsController : ControllerBase
     {
         private readonly IVaccinationService _vaccinationService;
@@ -98,6 +98,7 @@ namespace Rafiq.API.Controllers
             return Ok(new { status = "Success", message = "Vaccination marked as taken.", data = updatedVaccination });
         }
 
+        [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteVaccination(Guid id)
         {

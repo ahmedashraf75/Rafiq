@@ -39,5 +39,18 @@ namespace Rafiq.Infrastructure.Repositories
             await _context.Foods.AddAsync(food);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<bool> DeleteFoodAsync(Guid id)
+        {
+            var food = await _context.Foods.FindAsync(id);
+            if (food == null)
+            {
+                return false;
+            }
+
+            _context.Foods.Remove(food);
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }
