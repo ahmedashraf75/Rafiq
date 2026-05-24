@@ -36,16 +36,16 @@
 
 ### 📈 WHO/CDC LMS Growth Tracking Engine
 Unlike generic trackers, Rafiq implements a mathematically rigorous growth assessment system based on the **2000 CDC Growth Charts** utilizing the **LMS method** for child growth percentiles and $Z$-scores.
-*   **LMS Formula ($Z$-Score Calculation)**:
-    $$Z = \begin{cases} \frac{\left(\frac{y}{M}\right)^L - 1}{L \cdot S} & \text{if } L \neq 0 \\ \frac{\ln\left(\frac{y}{M}\right)}{S} & \text{if } L = 0 \end{cases}$$
-    *Where:*
-    *   $y$ = observed measurement (e.g., child weight in kg or height in cm).
-    *   $L$ = power coefficient (Box-Cox transformation value representing skewness).
-    *   $M$ = median measurement value at the child's exact age in months.
-    *   $S$ = coefficient of variation (representing dispersion).
-*   **Abramowitz & Stegun Error Function Approximation**:
-    Calculates the exact percentile curve from the $Z$-score using cumulative distribution functions:
-    $$CDF(Z) = 0.5 \cdot \left(1 + \text{erf}\left(\frac{Z}{\sqrt{2}}\right)\right)$$
+*   **LMS Method (Z-Score Calculation)**:
+    *   If **L** is not 0: `Z-Score = [((value / M) ^ L) - 1] / (L * S)`
+    *   If **L** is 0: `Z-Score = ln(value / M) / S`
+    *   *Where:*
+        *   `value`: The child's observed measurement (e.g., weight in kg or height in cm).
+        *   `L`: The power coefficient (representing the skewness of the growth distribution).
+        *   `M`: The median measurement value for the child's age in months and gender.
+        *   `S`: The coefficient of variation (representing dispersion).
+*   **Percentile Calculation**:
+    *   The computed Z-score is mapped to an exact growth percentile (0 to 100) using the standard cumulative distribution function (utilizing the Abramowitz and Stegun error function approximation).
 *   **Interactive Insights & Charts**:
     *   Tracks height-for-age and weight-for-age metrics up to age 20 (boys and girls).
     *   Detects if a child is `UnderExpectedRange` ($Z < -2.0$), `AboveExpectedRange` ($Z > 2.0$), or in a `HealthyRange`.
