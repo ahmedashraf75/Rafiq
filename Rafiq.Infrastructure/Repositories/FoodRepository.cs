@@ -21,12 +21,30 @@ namespace Rafiq.Infrastructure.Repositories
 
         public async Task<IEnumerable<Food>> GetAllFoodsAsync()
         {
-            return await _context.Foods.ToListAsync();
+            return await _context.Foods.OrderBy(f => f.Category).ThenBy(f => f.Name).ToListAsync();
         }
 
         public async Task<IEnumerable<Food>> GetFoodsByCategoryAsync(FoodCategory category)
         {
-            return await _context.Foods.Where(f => f.Category == category).ToListAsync();
+            return await _context.Foods
+                .Where(f => f.Category == category)
+                .OrderBy(f => f.Name)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Food>> GetFoodsByTrimesterAsync(Trimester trimester)
+        {
+            return await _context.Foods
+                .Where(f => f.RecommendedTrimester == null || f.RecommendedTrimester == trimester)
+                .OrderBy(f => f.Category)
+                .ThenBy(f => f.Name)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<string>> GetAllCategoriesAsync()
+        {
+            // Return all 4 category names from the enum — always consistent
+            return await Task.FromResult(Enum.GetNames(typeof(FoodCategory)));
         }
 
         public async Task<Food> GetFoodByIdAsync(Guid id)

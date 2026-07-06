@@ -21,36 +21,56 @@ namespace Rafiq.Application.Services.Foods
         public async Task<IEnumerable<FoodDto>> GetAllFoodsAsync()
         {
             var foods = await _foodRepository.GetAllFoodsAsync();
-            return foods.Select(f => MapToDto(f));
+            return foods.Select(MapToDto);
         }
 
         public async Task<IEnumerable<FoodDto>> GetFoodsByCategoryAsync(FoodCategory category)
         {
             var foods = await _foodRepository.GetFoodsByCategoryAsync(category);
-            return foods.Select(f => MapToDto(f));
+            return foods.Select(MapToDto);
+        }
+
+        public async Task<IEnumerable<FoodDto>> GetFoodsByTrimesterAsync(int trimester)
+        {
+            if (!Enum.IsDefined(typeof(Trimester), trimester))
+            {
+                return Enumerable.Empty<FoodDto>();
+            }
+
+            var trimesterEnum = (Trimester)trimester;
+            var foods = await _foodRepository.GetFoodsByTrimesterAsync(trimesterEnum);
+            return foods.Select(MapToDto);
+        }
+
+        public async Task<IEnumerable<string>> GetAllCategoriesAsync()
+        {
+            return await _foodRepository.GetAllCategoriesAsync();
         }
 
         public async Task<FoodDto> GetFoodByIdAsync(Guid id)
         {
             var food = await _foodRepository.GetFoodByIdAsync(id);
-            if (food == null) return null;
+            if (food == null) return null!;
             return MapToDto(food);
         }
 
-        public async Task<FoodDto> CreateFoodAsync(FoodDto foodDto)
+        public async Task<FoodDto> CreateFoodAsync(CreateFoodDto dto)
         {
             var food = new Food
             {
-                Name = foodDto.Name,
-                Description = foodDto.Description,
-                ImageUrl = foodDto.ImageUrl,
-                Category = foodDto.Category
+                Name = dto.Name,
+                NameAr = dto.NameAr,
+                Description = dto.Description,
+                DescriptionAr = dto.DescriptionAr,
+                Benefits = dto.Benefits,
+                BenefitsAr = dto.BenefitsAr,
+                ImageUrl = dto.ImageUrl,
+                Category = dto.Category,
+                RecommendedTrimester = dto.RecommendedTrimester
             };
 
             await _foodRepository.AddFoodAsync(food);
-            
-            foodDto.Id = food.Id;
-            return foodDto;
+            return MapToDto(food);
         }
 
         public async Task<bool> DeleteFoodAsync(Guid id)
@@ -58,15 +78,20 @@ namespace Rafiq.Application.Services.Foods
             return await _foodRepository.DeleteFoodAsync(id);
         }
 
-        private FoodDto MapToDto(Food food)
+        private static FoodDto MapToDto(Food food)
         {
             return new FoodDto
             {
                 Id = food.Id,
                 Name = food.Name,
+                NameAr = food.NameAr,
                 Description = food.Description,
+                DescriptionAr = food.DescriptionAr,
+                Benefits = food.Benefits,
+                BenefitsAr = food.BenefitsAr,
                 ImageUrl = food.ImageUrl,
-                Category = food.Category
+                Category = food.Category,
+                RecommendedTrimester = food.RecommendedTrimester
             };
         }
     }

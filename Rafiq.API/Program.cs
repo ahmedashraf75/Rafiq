@@ -6,12 +6,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.Common.Authorization;
-using Rafiq.Application.Services;
 using Rafiq.Application.Services.Auth;
 using Rafiq.Application.Services.Community;
+using Rafiq.Application.Services.Foods;
 using Rafiq.Application.Services.General;
 using Rafiq.Application.Services.Medical;
 using Rafiq.Application.Services.Users;
+using Rafiq.Application.Services;
 using Rafiq.Application.Settings;
 using Rafiq.Application.Validators.Medical;
 using Rafiq.Domain.Entities.Users;
@@ -19,7 +20,6 @@ using Rafiq.Infrastructure;
 using Rafiq.Infrastructure.ExternalServices;
 using Rafiq.Infrastructure.Persistence;
 using Rafiq.Infrastructure.Repositories;
-using Rafiq.Application.Services.Foods;
 using System.Text;
 
 
@@ -36,14 +36,8 @@ builder.Services.AddValidatorsFromAssemblyContaining<
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
-
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
-
-
-
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
@@ -57,11 +51,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     {
         options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
     }
-}
-);
-
-
-
+});
 
 builder.Services.Configure<JwtSettings>(options =>
 {
@@ -107,29 +97,34 @@ builder.Services.Configure<OtpSettings>(options =>
     }
 });
 
-    
-
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddScoped<IPostpartumSurveyService, PostpartumSurveyService>();
+// ── Repositories ─────────────────────────────────────────────────────────────
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<IMotherProfileRepository, MotherProfileRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddScoped<IMemoryRepository, MemoryRepository>();
+builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
+builder.Services.AddScoped<IExerciseRepository, ExerciseRepository>();
+builder.Services.AddScoped<IVaccinationRepository, VaccinationRepository>();
+builder.Services.AddScoped<IGrowthRecordRepository, GrowthRecordRepository>();
+builder.Services.AddScoped<IFatherProfileRepository, FatherProfileRepository>();
+builder.Services.AddScoped<IChildRepository, ChildRepository>();
+builder.Services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+builder.Services.AddScoped<IFoodRepository, FoodRepository>();
+builder.Services.AddScoped<IArticleRepository, ArticleRepository>();
+
+// ── Application Services ──────────────────────────────────────────────────────
+builder.Services.AddScoped<IPostpartumSurveyService, PostpartumSurveyService>();
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IOtpService, OtpService>();
-builder.Services.AddScoped<IMemoryRepository, MemoryRepository>();
 builder.Services.AddScoped<IMemoryService, MemoryService>();
-builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
-builder.Services.AddScoped<IExerciseRepository, ExerciseRepository>();
 builder.Services.AddScoped<IExerciseService, ExerciseService>();
-builder.Services.AddScoped<IVaccinationRepository, VaccinationRepository>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
-builder.Services.AddScoped<IGrowthRecordRepository, GrowthRecordRepository>();
 builder.Services.AddScoped<IGrowthStandardsProvider, CdcGrowthStandardsProvider>();
 builder.Services.AddScoped<IGrowthAnalysisEngine, GrowthAnalysisEngine>();
 builder.Services.AddScoped<IGrowthTrendAnalyzer, GrowthTrendAnalyzer>();
@@ -138,22 +133,19 @@ builder.Services.AddScoped<IGrowthChartDataBuilder, GrowthChartDataBuilder>();
 builder.Services.AddScoped<IGrowthTrackingService, GrowthTrackingService>();
 builder.Services.AddScoped<IMotherProfileService, MotherProfileService>();
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
-builder.Services.AddScoped<IFatherProfileRepository, FatherProfileRepository>();
-builder.Services.AddScoped<IChildRepository, ChildRepository>();
-builder.Services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+builder.Services.AddScoped<IFoodService, FoodService>();
+builder.Services.AddScoped<IArticleService, ArticleService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+
+// ── Infrastructure & External Services ───────────────────────────────────────
+builder.Services.AddInfrastructureServices(builder.Configuration);
 // Firebase Cloud Messaging — Singleton because FirebaseApp must only be initialised once per app lifetime
 builder.Services.AddSingleton<INotificationService, FcmNotificationService>();
-builder.Services.AddScoped<IFoodRepository, FoodRepository>();
-builder.Services.AddScoped<IFoodService, FoodService>();
-builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddMemoryCache();
-// JWT Authentication Configuration
-/************************************************************************************************/
-//this block of code is responsible for configuring JWT authentication in the application.
-//It retrieves JWT settings from the configuration, sets up token validation parameters,
-//and adds JWT bearer authentication to the service collection.
-// in simple terms, it ensures that the application can authenticate users using JWT tokens by
-// validating the token's issuer, audience, lifetime, and signing key based on the provided settings.
+
+// ── JWT Authentication ────────────────────────────────────────────────────────
+// This block configures JWT authentication: validates issuer, audience, lifetime
+// and signing key so that the application can authenticate users using JWT tokens.
 var key = Encoding.ASCII.GetBytes(jwtSettings.Key);
 
 var validationParameter = new TokenValidationParameters
@@ -181,14 +173,17 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole(RoleNames.Admin));
 });
 
-/************************************************************************************************/
+/******************************************************************************/
 
 var app = builder.Build();
 await ApplicationDbSeeder.SeedRolesAsync(app.Services);
 await ApplicationDbSeeder.SeedAdminUserAsync(app.Services);
+await ApplicationDbSeeder.SeedExercisesAsync(app.Services);
+await ApplicationDbSeeder.SeedFoodsAsync(app.Services);
+await ApplicationDbSeeder.SeedArticlesAsync(app.Services);
 
 
-var enableSwagger = builder.Configuration.GetValue<bool>("Swagger:Enabled");
+var enableSwagger = builder.Configuration.GetValue<bool?>("Swagger:Enabled") ?? true;
 if (enableSwagger)
 {
     app.UseSwagger();

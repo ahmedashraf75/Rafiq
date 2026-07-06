@@ -387,6 +387,9 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsGeneral")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsPregnancyArticle")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ReadTimeMinutes")
                         .HasColumnType("int");
 
@@ -400,6 +403,9 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("TargetRiskLevel")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TargetTrimester")
+                        .HasColumnType("int");
 
                     b.Property<string>("TitleAr")
                         .IsRequired()
@@ -498,6 +504,14 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Benefits")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BenefitsAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Category")
                         .HasColumnType("int");
 
@@ -505,6 +519,10 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DescriptionAr")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -518,6 +536,13 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RecommendedTrimester")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -957,6 +982,9 @@ namespace Rafiq.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<string>("ProfileImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");

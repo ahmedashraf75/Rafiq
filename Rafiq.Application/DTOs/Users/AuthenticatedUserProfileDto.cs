@@ -19,6 +19,7 @@ namespace Rafiq.Application.DTOs.Users
         public string Role { get; set; } = string.Empty;
         public DateTime DateOfBirth { get; set; }
         public bool IsEmailVerified { get; set; }
+        public string? ProfileImageUrl { get; set; }
     }
 
     public class AuthenticatedMotherProfileDto

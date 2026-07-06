@@ -1,4 +1,5 @@
-﻿using Rafiq.Domain.Entities.Common;
+using Rafiq.Domain.Entities.Common;
+using Rafiq.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -33,6 +34,12 @@ namespace Rafiq.Domain.Entities.General
         // If this is NULL, it means the article is safe for EVERYONE.
         public string? TargetRiskLevel { get; set; }
         public bool IsActive { get; set; } = true;
+
+        // Pregnancy articles: set this to true to distinguish from postpartum articles
+        public bool IsPregnancyArticle { get; set; } = false;
+
+        // If set, article targets a specific pregnancy trimester (null = relevant for all)
+        public Trimester? TargetTrimester { get; set; }
 
     }
 }

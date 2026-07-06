@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Rafiq.Application.Common.Interfaces;
 using Rafiq.Application.DTOs.Users;
+using Rafiq.Domain.Entities.Users;
 using System;
 using System.Threading.Tasks;
 
@@ -8,10 +11,17 @@ namespace Rafiq.Application.Services.Users
     public class UserProfileService : IUserProfileService
     {
         private readonly IUserAccountRepository _userAccountRepository;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IFileStorageService _fileStorage;
 
-        public UserProfileService(IUserAccountRepository userAccountRepository)
+        public UserProfileService(
+            IUserAccountRepository userAccountRepository,
+            UserManager<ApplicationUser> userManager,
+            IFileStorageService fileStorage)
         {
             _userAccountRepository = userAccountRepository;
+            _userManager = userManager;
+            _fileStorage = fileStorage;
         }
 
         public async Task<AuthenticatedUserProfileDto?> GetAuthenticatedUserProfileAsync(Guid userId)
@@ -26,10 +36,51 @@ namespace Rafiq.Application.Services.Users
                 ? profile.User.Email
                 : profile.User.Name;
 
+            // Enrich with profile image from ApplicationUser
+            var appUser = await _userManager.FindByIdAsync(userId.ToString());
+            if (appUser != null)
+            {
+                profile.User.ProfileImageUrl = appUser.ProfileImageUrl;
+            }
+
             EnrichPregnancyDetails(profile.MotherProfile);
             EnrichPregnancyDetails(profile.FatherProfile?.LinkedMotherProfile);
 
             return profile;
+        }
+
+        public async Task<string> UploadProfilePictureAsync(Guid userId, IFormFile image)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+            {
+                throw new InvalidOperationException("User not found.");
+            }
+
+            var imageUrl = await _fileStorage.SaveFileAsync(image, "profile-pictures");
+
+            user.ProfileImageUrl = imageUrl;
+            user.UpdatedAt = DateTime.UtcNow;
+            await _userManager.UpdateAsync(user);
+
+            return imageUrl;
+        }
+
+        public async Task<bool> DeleteProfilePictureAsync(Guid userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null) return false;
+
+            user.ProfileImageUrl = null;
+            user.UpdatedAt = DateTime.UtcNow;
+            var result = await _userManager.UpdateAsync(user);
+            return result.Succeeded;
+        }
+
+        public async Task<string?> GetProfilePictureAsync(Guid userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            return user?.ProfileImageUrl;
         }
 
         private static void EnrichPregnancyDetails(AuthenticatedMotherProfileDto? motherProfile)

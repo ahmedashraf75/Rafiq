@@ -10,8 +10,10 @@ namespace Rafiq.Application.Common.Interfaces
     {
         Task<IEnumerable<FoodDto>> GetAllFoodsAsync();
         Task<IEnumerable<FoodDto>> GetFoodsByCategoryAsync(FoodCategory category);
+        Task<IEnumerable<FoodDto>> GetFoodsByTrimesterAsync(int trimester);
+        Task<IEnumerable<string>> GetAllCategoriesAsync();
         Task<FoodDto> GetFoodByIdAsync(Guid id);
-        Task<FoodDto> CreateFoodAsync(FoodDto foodDto);
+        Task<FoodDto> CreateFoodAsync(CreateFoodDto dto);
         Task<bool> DeleteFoodAsync(Guid id);
     }
 }
